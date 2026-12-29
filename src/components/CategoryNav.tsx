@@ -35,15 +35,14 @@ export default function CategoryNav({ active, onSelect, bgColor='#FAF7F2' }: { a
               }}
             >
               {label === 'Gallery' ? (
-                <img src="/icons/Gallery.svg" alt={label} className="w-[30px] h-[30px] object-contain shrink-0" />
+                <img src="/icons/Gallery.svg" alt={label} className="w-[30px] h-[30px] object-contain shrink-0 relative z-10" />
               ) : label === 'Contact Us' ? (
-                <img src="/icons/ContactUs.svg" alt={label} className="w-[30px] h-[30px] object-contain shrink-0" />
+                <img src="/icons/ContactUs.svg" alt={label} className="w-[30px] h-[30px] object-contain shrink-0 relative z-10" />
               ) : (
                 <img
                   src={`/icons/${label}.png`}
                   alt={label}
-                  className="w-[30px] h-[30px] object-contain shrink-0"
-                  loading="lazy"
+                  className="w-[30px] h-[30px] object-contain shrink-0 relative z-10"
                   onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
                 />
               )}
