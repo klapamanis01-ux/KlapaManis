@@ -55,7 +55,12 @@ export default async function PromoPage() {
   return (
     <PageTransition>
       <div data-device="mobile" className="w-full min-h-[100svh] relative overflow-x-hidden" style={{ backgroundColor: bgColor }}>
-        <MobileHero heroImage={heroImage} heightClass="h-[45svh]" />
+        <MobileHero
+          heroImage={heroImage}
+          heightClass="h-[45svh]"
+          title={settings['site.title'] || 'Klapa Manis'}
+          subtitle={settings['desktop.home_tagline'] || heroSubtitle || 'Rasa Nusantara, Hangatnya Kebersamaan.'}
+        />
         <div
           className="mt-[40svh] relative z-10 rounded-t-[32px] overflow-hidden min-h-[60svh]"
           style={{ backgroundColor: bgColor, boxShadow: '0 -12px 36px rgba(30,49,36,0.14)' }}

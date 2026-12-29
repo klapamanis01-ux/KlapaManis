@@ -29,15 +29,37 @@ body {
 }
 
 .font-serif-brand {
-  font-family: var(--font-serif), Georgia, 'Times New Roman', serif;
+  font-family: var(--font-serif-desktop), Georgia, 'Times New Roman', serif;
 }
 
 .font-sans-brand {
-  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans-desktop), ui-sans-serif, system-ui, sans-serif;
 }
 
 .font-script-brand {
-  font-family: var(--font-script), 'Brush Script MT', cursive;
+  font-family: var(--font-serif-desktop), Georgia, serif;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* Font khusus mobile (HP): susunan letak tetap, hanya tipografinya diperhalus.
+   Variabel desktop & dasar (--font-serif / --font-sans di luar mobile) tidak berubah. */
+[data-device="mobile"] {
+  font-family: var(--font-sans-mob), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-sans-mob);
+  --font-serif: var(--font-serif-mob);
+}
+
+/* Di dalam area mobile, tombol bulat selalu tampil dan combo sm: disembunyikan
+   (berguna agar preview bingkai HP di jendela laptop lebar menampilkan tampilan HP yang sebenarnya) */
+[data-device="mobile"] .catnav-round {
+  display: flex;
+}
+[data-device="mobile"] .catnav-label {
+  display: block;
+}
+[data-device="mobile"] .catnav-combo {
+  display: none;
 }
 
 @layer utilities {

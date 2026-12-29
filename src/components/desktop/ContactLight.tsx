@@ -57,7 +57,7 @@ export default function ContactLight({ brandTitle, brandSub, brandTagline, bg, e
               <motion.h1
                 initial={{ y: '110%' }}
                 animate={contentReady ? { y: '0%' } : { y: '110%' }}
-                transition={{ duration: 1.5, delay: contentReady ? 0.1 : 0, ease: EASE_LUX }}
+                transition={{ duration: 1.05, delay: contentReady ? 0.08 : 0, ease: EASE_LUX }}
                 className={`${fonts.serif} font-bold leading-[1.14] text-[#1E3124]`}
                 style={{ fontSize: 'clamp(20px, 2.3vw, 33px)' }}
               >
@@ -75,9 +75,9 @@ export default function ContactLight({ brandTitle, brandSub, brandTagline, bg, e
             <div className="mt-4 grid grid-cols-1 lg:grid-cols-2 gap-4 items-start shrink-0">
               {/* Kartu kontak sosial (tanpa judul dobel) */}
               <motion.div
-                initial={{ opacity: 0, y: 36, scale: 0.96 }}
-                animate={contentReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 36, scale: 0.96 }}
-                transition={{ duration: 1.4, delay: contentReady ? 0.4 : 0, ease: EASE_LUX }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                transition={{ duration: 0.95, delay: contentReady ? 0.16 : 0, ease: EASE_LUX }}
                 className="rounded-3xl px-4 py-2 bg-white/85 backdrop-blur border border-[#EFE7D3] shadow-[0_14px_36px_rgba(30,49,36,0.08)]"
               >
                 <ContactUs settings={contact} showHeader={false} hideEmpty />
@@ -85,9 +85,9 @@ export default function ContactLight({ brandTitle, brandSub, brandTagline, bg, e
 
               {/* Kartu info kunjungan */}
               <motion.div
-                initial={{ opacity: 0, y: 36, scale: 0.96 }}
-                animate={contentReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 36, scale: 0.96 }}
-                transition={{ duration: 1.4, delay: contentReady ? 0.85 : 0, ease: EASE_LUX }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                transition={{ duration: 0.95, delay: contentReady ? 0.26 : 0, ease: EASE_LUX }}
                 className="rounded-3xl p-5 space-y-4 bg-[#FCF6E8] border border-[#EFE7D3] shadow-[0_14px_36px_rgba(30,49,36,0.07)]"
               >
                 <div>
@@ -159,7 +159,7 @@ export default function ContactLight({ brandTitle, brandSub, brandTagline, bg, e
               <motion.div
                 initial={{ scaleX: 0, opacity: 0 }}
                 animate={contentReady ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
-                transition={{ duration: 1.3, delay: contentReady ? 0.35 : 0, ease: EASE_LUX }}
+                transition={{ duration: 1.0, delay: contentReady ? 0.28 : 0, ease: EASE_LUX }}
                 className="flex items-center gap-4 origin-left mb-3"
               >
                 <span className="h-[2px] w-10 rounded-full bg-[#C08A3E] shrink-0" />
@@ -174,7 +174,7 @@ export default function ContactLight({ brandTitle, brandSub, brandTagline, bg, e
                     <motion.div
                       initial={{ y: '115%' }}
                       animate={contentReady ? { y: '0%' } : { y: '115%' }}
-                      transition={{ duration: 1.5, delay: contentReady ? 0.48 : 0, ease: EASE_LUX }}
+                      transition={{ duration: 1.05, delay: contentReady ? 0.36 : 0, ease: EASE_LUX }}
                       className={`${fonts.serif} font-bold text-[#1E3124] leading-[1.16] tracking-tight`}
                       style={{ fontSize: 'clamp(26px, 2.9vw, 40px)' }}
                     >
@@ -185,7 +185,7 @@ export default function ContactLight({ brandTitle, brandSub, brandTagline, bg, e
                     <motion.div
                       initial={{ y: '115%' }}
                       animate={contentReady ? { y: '0%' } : { y: '115%' }}
-                      transition={{ duration: 1.5, delay: contentReady ? 0.64 : 0, ease: EASE_LUX }}
+                      transition={{ duration: 1.05, delay: contentReady ? 0.45 : 0, ease: EASE_LUX }}
                       className={`${fonts.serif} font-bold leading-[1.18]`}
                       style={{ fontSize: 'clamp(26px, 2.9vw, 40px)', color: '#8A5A2B' }}
                     >
@@ -196,7 +196,7 @@ export default function ContactLight({ brandTitle, brandSub, brandTagline, bg, e
                   <motion.p
                     initial={{ opacity: 0, y: 20 }}
                     animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-                    transition={{ duration: 1.4, delay: contentReady ? 0.85 : 0, ease: EASE_LUX }}
+                    transition={{ duration: 1.0, delay: contentReady ? 0.55 : 0, ease: EASE_LUX }}
                     className="mt-3.5 text-[13px] xl:text-[14px] leading-relaxed text-[#5B564C] max-w-lg"
                   >
                     Untuk reservasi meja, pertanyaan, maupun rencana acara bersama orang tersayang — kami selalu senang menyambut kehadiran Anda.
@@ -208,7 +208,7 @@ export default function ContactLight({ brandTitle, brandSub, brandTagline, bg, e
                   aria-hidden="true"
                   initial={{ opacity: 0, scale: 0.85 }}
                   animate={contentReady ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.85 }}
-                  transition={{ duration: 1.6, delay: contentReady ? 0.55 : 0, ease: EASE_LUX }}
+                  transition={{ duration: 1.1, delay: contentReady ? 0.4 : 0, ease: EASE_LUX }}
                   className={`${fonts.serif} select-none pointer-events-none leading-none hidden md:block shrink-0`}
                   style={{ fontSize: 'clamp(90px, 11vw, 160px)', color: 'rgba(192, 138, 62, 0.16)', marginTop: '-18px' }}
                 >

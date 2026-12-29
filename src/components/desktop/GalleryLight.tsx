@@ -53,7 +53,7 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{ duration: 1.3, delay: contentReady ? 0.05 : 0, ease: EASE_LUX }}
+              transition={{ duration: 0.9, delay: contentReady ? 0.04 : 0, ease: EASE_LUX }}
               className="flex items-center gap-3 shrink-0"
             >
               <span className="h-[2px] w-7 rounded-full bg-[#C08A3E]" />
@@ -64,7 +64,7 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
               <motion.h1
                 initial={{ y: '110%' }}
                 animate={contentReady ? { y: '0%' } : { y: '110%' }}
-                transition={{ duration: 1.6, delay: contentReady ? 0.1 : 0, ease: EASE_LUX }}
+                transition={{ duration: 1.05, delay: contentReady ? 0.08 : 0, ease: EASE_LUX }}
                 className={`${fonts.serif} font-bold leading-[1.14]`}
                 style={{ fontSize: 'clamp(20px, 2.3vw, 33px)' }}
               >
@@ -83,7 +83,7 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
               <motion.p
                 initial={{ opacity: 0, y: 20 }}
                 animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-                transition={{ duration: 1.4, delay: contentReady ? 0.35 : 0, ease: EASE_LUX }}
+                transition={{ duration: 0.9, delay: contentReady ? 0.16 : 0, ease: EASE_LUX }}
                 className="mt-2 leading-relaxed max-w-xl shrink-0 line-clamp-2"
                 style={{ fontSize: 13.5, color: '#5B564C' }}
               >
@@ -108,7 +108,7 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
                   animate={contentReady ? 'visible' : 'hidden'}
                   variants={{
                     hidden: {},
-                    visible: { transition: { staggerChildren: 0.42, delayChildren: 0.5 } },
+                    visible: { transition: { staggerChildren: 0.08, delayChildren: 0.12 } },
                   }}
                   className="grid grid-cols-3 grid-rows-2 gap-3 xl:gap-4 h-full"
                 >
@@ -116,8 +116,8 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
                     <motion.button
                       key={it.id}
                       variants={{
-                        hidden: { opacity: 0, y: 56, scale: 0.94 },
-                        visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 1.5, ease: EASE_LUX } },
+                        hidden: { opacity: 0, y: 18 },
+                        visible: { opacity: 1, y: 0, transition: { duration: 0.85, ease: EASE_LUX } },
                       }}
                       onClick={() => setZoom(it)}
                       whileHover={{ y: -5, transition: { duration: 0.35, ease: EASE_LUX } }}
@@ -162,7 +162,7 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
             <motion.div
               initial={{ opacity: 0 }}
               animate={contentReady ? { opacity: 1 } : { opacity: 0 }}
-              transition={{ duration: 1.2, delay: contentReady ? 0.75 : 0 }}
+              transition={{ duration: 0.9, delay: contentReady ? 0.24 : 0 }}
               className="flex items-center gap-4 pt-3 shrink-0"
             >
               {location && (

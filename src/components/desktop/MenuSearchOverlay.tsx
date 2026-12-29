@@ -96,8 +96,6 @@ export default function MenuSearchOverlay({ items, onClose, ui }: {
               </motion.p>
             )}
             {filtered.map((it, i) => {
-              const hasDisc = Number(it.diskon) > 0
-              const finalPrice = hasDisc ? Math.round(it.harga * (1 - Number(it.diskon) / 100)) : it.harga
               return (
                 <motion.button
                   layout
@@ -118,10 +116,7 @@ export default function MenuSearchOverlay({ items, onClose, ui }: {
                     <div className="text-sm font-bold text-[#1E3124] truncate group-hover:text-[#B98234] transition-colors">{it.nama}</div>
                     <div className="text-[11px] text-[#9A8B7A] font-medium">{it.kategori}</div>
                   </div>
-                  {Number(it.harga) !== 0 && (
-                    <div className="text-xs font-extrabold text-[#1E3124]">Rp {finalPrice.toLocaleString('id-ID')}</div>
-                  )}
-                  <span className="text-[#B98A2F] opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">→</span>
+                  <span className="text-[#B98A2F] text-sm opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all duration-200">→</span>
                 </motion.button>
               )
             })}

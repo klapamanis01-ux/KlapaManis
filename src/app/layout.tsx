@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
-import { inter, playfair, greatVibes } from "@/lib/fonts";
+import { inter, playfair, greatVibes, loraDesktop, jakartaDesktop, loraMob, jakartaMob } from "@/lib/fonts";
 
 export const dynamic = 'force-dynamic'
 
@@ -56,7 +56,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className={`${inter.variable} ${playfair.variable} ${greatVibes.variable}`}>
+    <html lang="id" className={`${inter.variable} ${playfair.variable} ${greatVibes.variable} ${loraDesktop.variable} ${jakartaDesktop.variable} ${loraMob.variable} ${jakartaMob.variable}`}>
       <head>
         <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
         <link rel="dns-prefetch" href="https://res.cloudinary.com" />

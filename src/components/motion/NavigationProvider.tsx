@@ -45,10 +45,10 @@ const MAIN_ROUTES = [
 
 // Fase 1: tirai naik menutup layar (0.68 detik) -> ganti halaman di bawah tirai -> jeda logo singkat -> Fase 2: tirai terangkat.
 // Animasi judul & kartu (contentReady) baru dimulai setelah event onExitComplete (tirai 100% hilang dari layar & DOM).
-const CURTAIN_ENTER_S = 0.85
-const CURTAIN_EXIT_S = 1.2
-const COVER_SWAP_MS = 960 // saat tirai sudah menutup penuh (0.85 + 0.05 delay + margin)
-const BRAND_HOLD_MS = 550 // jeda tenang agar logo terlihat jelas di atas krem
+const CURTAIN_ENTER_S = 0.68
+const CURTAIN_EXIT_S = 0.9
+const COVER_SWAP_MS = 780 // saat tirai sudah menutup penuh
+const BRAND_HOLD_MS = 200 // jeda singkat tanpa jeda mati — gerakan terus mengalir
 
 type CurtainFlags = {
   active: boolean
@@ -99,7 +99,10 @@ export default function NavigationProvider({ children }: { children: React.React
     later(() => {
       if (!flags.current.active || flags.current.lifting) return
       flags.current.lifting = true
-      setCurtainVisible(false) // memicu exit animation -> onExitComplete akan menyelesaikan semuanya
+      setCurtainVisible(false)
+      // Mulai animasi konten BERSAMAAN saat tirai mulai terangkat (tanpa jeda halaman kosong).
+      // Karena gerak konten kecil (fade + y pendek), elemen meluncur lembut tepat di belakang tirai krem.
+      setContentReady(true)
     }, BRAND_HOLD_MS)
   }, [later])
 

@@ -114,13 +114,7 @@ export default function LightHeader({ brandTitle, brandSub, active, searchItems,
             >
               {t.label}
               {isActive ? (
-                <motion.span
-                  layoutId="desktopNavActiveLine"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ type: 'spring', stiffness: 230, damping: 30, mass: 1.1 }}
-                  className="absolute left-0 right-0 bottom-0 h-[2px] rounded-full bg-[#B98A2F]"
-                />
+                <span className="absolute left-0 right-0 bottom-0 h-[2px] rounded-full bg-[#B98A2F]" />
               ) : (
                 <span className="absolute left-0 right-0 bottom-0 h-[2px] rounded-full bg-[#B98A2F]/45 origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out" />
               )}

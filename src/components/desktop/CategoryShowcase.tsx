@@ -1,8 +1,8 @@
 'use client'
-import { useState } from 'react'
-import { AnimatePresence, motion } from 'framer-motion'
+import { useState, useEffect, useMemo } from 'react'
+import { motion } from 'framer-motion'
+import SmoothPhotoStage from '../SmoothPhotoStage'
 import LightHeader from './LightHeader'
-import DetailModal from '../DetailModal'
 import type { DesktopTab } from './DesktopTopBar'
 import type { SearchItem } from './OneScreenShell'
 import { type Dish, dishPhoto } from './DishCarousel'
@@ -10,12 +10,15 @@ import type { UiLabels, DesktopFonts } from '@/lib/siteInfo'
 import { useNavMotion } from '../motion/NavigationProvider'
 import { EASE_LUX } from '../motion/ease'
 
-const fadeUpVariants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE_LUX } },
-}
+// Halaman kategori desktop Company Profile:
+// - Tanpa harga & tanpa badge diskon, klik menu TIDAK membuka popup (hanya memilih foto).
+// - Frame foto 3D berbahan krem senada background (bentuk 3D statis — tidak goyang).
+// - Pergantian berurutan dari menu pertama ke berikutnya (otomatis lembut + bisa manual ‹ › / klik chip).
+// - Chip menu adaptif agar jumlah menu sedikit (2-3) tidak menyisakan ruang kosong besar.
 
-export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, active, bg, eyebrow, title1, title2, titleFallback, description, items, location, signature, scriptFont, fonts, searchItems, reservasiHref, ui, coverPhotoProp, logoUrl }: {
+
+
+export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, active, bg, eyebrow, title1, title2, titleFallback, description, items, location, signature, scriptFont, fonts, searchItems, reservasiHref, ui, coverPhotoProp, logoUrl, frameVariant = 'arch', maxItems = 6 }: {
   brandTitle: string
   brandSub: string
   brandTagline: string
@@ -36,258 +39,360 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
   ui: UiLabels
   coverPhotoProp?: string
   logoUrl: string
+  frameVariant?: 'arch' | 'stacked'
+  maxItems?: number
 }) {
   const { contentReady } = useNavMotion()
-  const [detail, setDetail] = useState<{ title: string; image: string | null; images?: string[]; desc?: string | null; price?: string | null } | null>(null)
+  const [activeIdx, setActiveIdx] = useState(0)
+  const [paused, setPaused] = useState(false)
 
-  const visible = items.slice(0, 6)
-  const autoCover = items.length > 0 ? dishPhoto(items[0]) : null
-  const coverPhoto = coverPhotoProp || autoCover
-  const coverName = coverPhotoProp ? '' : (items.length > 0 ? items[0].nama : '')
+  useEffect(() => { setActiveIdx(0) }, [active, items.length])
 
-  const openDish = (it: Dish) => {
-    const hasDisc = (it.diskon || 0) > 0
-    const finalPrice = hasDisc ? Math.round(it.harga * (1 - (it.diskon || 0) / 100)) : it.harga
-    const price = it.harga
-      ? hasDisc
-        ? `Rp ${finalPrice.toLocaleString('id-ID')} (dari Rp ${it.harga.toLocaleString('id-ID')})`
-        : `Rp ${it.harga.toLocaleString('id-ID')}`
-      : null
-    setDetail({
-      title: it.nama,
-      image: it.desktopPhotoUrl || it.photoUrl,
-      images: it.photos,
-      desc: it.deskripsi,
-      price,
-    })
+  const visible = items.slice(0, maxItems)
+  const count = visible.length
+  const safeIdx = Math.min(activeIdx, Math.max(0, count - 1))
+  const currentDish = visible[safeIdx]
+  const currentPhoto = (currentDish ? dishPhoto(currentDish) : null) || coverPhotoProp || null
+  const allPhotoSources = useMemo(() => {
+    const list = items.map((it) => dishPhoto(it)).filter((u): u is string => Boolean(u))
+    if (coverPhotoProp && !list.includes(coverPhotoProp)) list.push(coverPhotoProp)
+    return list
+  }, [items, coverPhotoProp])
+
+  // Interval autoplay dibuat lebih tenang agar setiap foto sempat dinikmati dengan crossfade lembut
+  const autoplayDelay = 5000
+
+  // Pergantian otomatis berurutan dari menu pertama ke berikutnya; berhenti sementara saat disentuh/hover
+  useEffect(() => {
+    if (count <= 1 || paused || !contentReady) return
+    const t = setInterval(() => {
+      setActiveIdx((i) => (i + 1) % count)
+    }, autoplayDelay)
+    return () => clearInterval(t)
+  }, [count, paused, contentReady, safeIdx])
+
+  const step = (delta: number) => {
+    if (count === 0) return
+    setActiveIdx((i) => (((i + delta) % count) + count) % count)
   }
+
+  // Chip krem bertepi tebal (3D tonal krem)
+  const chipShadow = (isActive: boolean) =>
+    isActive
+      ? '0 6px 0 #DAC9A8, 0 18px 30px -16px rgba(105, 78, 38, 0.26), inset 0 1px 1px rgba(255,255,255,1)'
+      : '0 4px 0 #E8DEC9, 0 10px 22px -14px rgba(105, 78, 38, 0.18), inset 0 1px 1px rgba(255,255,255,0.95)'
+
+  const renderChipInner = (it: Dish, size: 'large' | 'medium' | 'compact', isActive: boolean) => {
+    const thumb = dishPhoto(it)
+    const thumbClass = size === 'large'
+      ? 'w-16 h-16 rounded-2xl'
+      : size === 'medium'
+        ? 'w-14 h-14 rounded-2xl'
+        : 'w-11 h-11 rounded-full'
+    const nameClass = size === 'large'
+      ? 'text-[19px]'
+      : size === 'medium'
+        ? 'text-[17px]'
+        : 'text-[14px] xl:text-[15px]'
+    return (
+      <>
+        {thumb ? (
+          <img
+            src={thumb}
+            alt={it.nama}
+            className={`${thumbClass} object-cover shrink-0 ring-1 ring-[#E6DBC7]`}
+            loading="lazy"
+          />
+        ) : (
+          <div className={`${thumbClass} bg-[#EFE7D8] shrink-0`} />
+        )}
+        <div className="flex-1 min-w-0 text-left">
+          <div className={`${fonts.serif} ${nameClass} font-semibold leading-snug truncate transition-colors duration-300 ${isActive ? 'text-[#8A5A2B]' : 'text-[#1E3124]'}`}>
+            {it.nama}
+          </div>
+          {it.deskripsi && size !== 'compact' ? (
+            <div className="text-[12px] text-[#6E675B] line-clamp-1 mt-0.5 leading-relaxed">{it.deskripsi}</div>
+          ) : it.deskripsi ? (
+            <div className="text-[11px] text-[#7A7266] line-clamp-1 mt-0.5">{it.deskripsi}</div>
+          ) : null}
+        </div>
+        {isActive && <span className="w-2 h-2 rounded-full bg-[#C08A3E] shrink-0 ml-1" />}
+      </>
+    )
+  }
+
+  const innerRadius = frameVariant === 'arch' ? 'rounded-t-[160px] xl:rounded-t-[192px] rounded-b-[20px]' : 'rounded-[22px]'
+  const outerRadius = frameVariant === 'arch' ? 'rounded-t-[176px] xl:rounded-t-[208px] rounded-b-[32px]' : 'rounded-[32px]'
 
   return (
     <div data-device="desktop" className={`h-[100dvh] w-full overflow-hidden relative flex flex-col ${fonts.sans}`} style={{ background: bg }}>
       <LightHeader brandTitle={brandTitle} brandSub={brandSub} active={active} searchItems={searchItems} reservasiHref={reservasiHref} ui={ui} fonts={fonts} logoUrl={logoUrl} />
 
-      <div className="flex-1 min-h-0 w-full relative flex">
-        {/* Kiri */}
-        <div className="w-[66%] h-full flex flex-col pl-[5%] pr-5 xl:pr-8 pb-5">
-          <div className="flex-1 min-h-0 flex flex-col pt-3 xl:pt-5">
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-              transition={{ duration: 1.3, delay: contentReady ? 0.05 : 0, ease: EASE_LUX }}
-              className="flex items-center gap-3 shrink-0"
-            >
-              <span className="h-[2px] w-7 rounded-full bg-[#C08A3E]" />
-              <span className="text-[11px] xl:text-[12px] font-bold tracking-[0.32em]" style={{ color: '#B98A2F' }}>{eyebrow}</span>
-            </motion.div>
+      <div
+        className="flex-1 min-h-0 w-full relative flex"
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+      >
+        {/* Kiri: judul editorial + chip menu krem adaptif */}
+        <div className="w-[55%] h-full flex flex-col pl-[5%] pr-5 xl:pr-9 pt-2 pb-5 min-w-0">
+          <motion.div
+            initial={{ opacity: 0, y: 14 }}
+            animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: 0.85, delay: contentReady ? 0.03 : 0, ease: EASE_LUX }}
+            className="flex items-center gap-3 shrink-0"
+          >
+            <span className="h-[2px] w-8 rounded-full bg-[#C08A3E]" />
+            <span className="text-[11px] xl:text-[12px] font-bold tracking-[0.3em] text-[#B98A2F] uppercase">{eyebrow}</span>
+          </motion.div>
 
-            <div className="overflow-hidden mt-1.5 shrink-0 py-0.5">
-              <motion.h1
-                initial={{ y: '110%' }}
-                animate={contentReady ? { y: '0%' } : { y: '110%' }}
-                transition={{ duration: 1.6, delay: contentReady ? 0.1 : 0, ease: EASE_LUX }}
-                className={`${fonts.serif} font-bold leading-[1.14]`}
-                style={{ fontSize: 'clamp(20px, 2.3vw, 33px)' }}
-              >
-                {(title1 || title2) ? (
-                  <>
-                    {title1 && <span className="block text-[#1E3124]">{title1}</span>}
-                    {title2 && <span className="block" style={{ color: '#8A5A2B' }}>{title2}</span>}
-                  </>
-                ) : (
-                  <span className="block text-[#1E3124]">{titleFallback}</span>
+          <div className="mt-2 shrink-0">
+            {(title1 || title2) ? (
+              <>
+                <div className="overflow-hidden py-0.5">
+                  <motion.h1
+                    initial={{ y: '108%' }}
+                    animate={contentReady ? { y: '0%' } : { y: '108%' }}
+                    transition={{ duration: 0.95, delay: contentReady ? 0.06 : 0, ease: EASE_LUX }}
+                    className={`${fonts.serif} font-bold text-[#1E3124] leading-[1.1]`}
+                    style={{ fontSize: 'clamp(26px, 2.6vw, 37px)' }}
+                  >
+                    {title1 || titleFallback}
+                  </motion.h1>
+                </div>
+                {title2 && (
+                  <div className="overflow-hidden py-0.5">
+                    <motion.div
+                      initial={{ y: '108%' }}
+                      animate={contentReady ? { y: '0%' } : { y: '108%' }}
+                      transition={{ duration: 0.95, delay: contentReady ? 0.13 : 0, ease: EASE_LUX }}
+                      className={`${fonts.serif} italic font-medium leading-[1.15]`}
+                      style={{ fontSize: 'clamp(27px, 2.8vw, 39px)', color: '#8A5A2B' }}
+                    >
+                      {title2}
+                    </motion.div>
+                  </div>
                 )}
-              </motion.h1>
-            </div>
-
-            {description && (
-              <motion.p
-                initial={{ opacity: 0, y: 20 }}
-                animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-                transition={{ duration: 1.4, delay: contentReady ? 0.35 : 0, ease: EASE_LUX }}
-                className="mt-2 leading-relaxed max-w-xl shrink-0 line-clamp-2"
-                style={{ fontSize: 13.5, color: '#5B564C' }}
-              >
-                {description}
-              </motion.p>
+              </>
+            ) : (
+              <h1 className={`${fonts.serif} font-bold text-[#1E3124] text-3xl`}>{titleFallback}</h1>
             )}
-
-            {/* Grid selalu 2 baris track -> 1 sampai 6 kartu punya tinggi yang identik dengan baris di Makanan, tidak pernah memanjang */}
-            <div className="mt-3 xl:mt-4 flex-1 min-h-0">
-              {items.length === 0 ? (
-                <motion.div
-                  initial="hidden"
-                  animate={contentReady ? 'visible' : 'hidden'}
-                  variants={fadeUpVariants}
-                  className="rounded-2xl border bg-white/70 p-6 text-center text-sm text-[#9A8B7A]"
-                  style={{ borderColor: '#EEE8D8' }}
-                >
-                  {ui.noResult}
-                </motion.div>
-              ) : (
-                <motion.div
-                  initial="hidden"
-                  animate={contentReady ? 'visible' : 'hidden'}
-                  variants={{
-                    hidden: {},
-                    visible: { transition: { staggerChildren: 0.42, delayChildren: 0.5 } },
-                  }}
-                  className="grid grid-cols-3 grid-rows-2 gap-3 xl:gap-4 h-full"
-                >
-                  {visible.map((it) => {
-                    const hasDisc = (it.diskon || 0) > 0
-                    const finalPrice = hasDisc ? Math.round(it.harga * (1 - (it.diskon || 0) / 100)) : it.harga
-                    const img = it.desktopPhotoUrl || it.photoUrl
-                    return (
-                      <motion.button
-                        key={it.id}
-                        type="button"
-                        variants={{
-                          hidden: { opacity: 0, y: 56, scale: 0.94 },
-                          visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 1.5, ease: EASE_LUX } },
-                        }}
-                        onClick={() => openDish(it)}
-                        whileHover={{ y: -5, transition: { duration: 0.35, ease: EASE_LUX } }}
-                        whileTap={{ scale: 0.975 }}
-                        className="group rounded-2xl overflow-hidden border text-left flex flex-col min-h-0 max-h-[250px] self-start h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C08A3E]"
-                        style={{
-                          borderColor: '#E7D9B8',
-                          backgroundColor: '#FCF6E8',
-                          boxShadow: '0 6px 0 rgba(30,49,36,0.06), 0 16px 30px rgba(30,49,36,0.12), inset 0 1px 0 rgba(255,255,255,0.85)',
-                        }}
-                      >
-                        <div className="relative flex-1 min-h-0 w-full overflow-hidden bg-stone-200">
-                          {img ? (
-                            <img
-                              src={img}
-                              alt={it.nama}
-                              className="absolute inset-0 w-full h-full object-cover transition-transform duration-1000 ease-out group-hover:scale-110"
-                              loading="lazy"
-                            />
-                          ) : (
-                            <div className="absolute inset-0 grid place-items-center bg-stone-100 text-stone-400 text-xs">No image</div>
-                          )}
-                          <div className="absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                          {hasDisc && (
-                            <span className="absolute top-2 left-2 px-2 py-0.5 rounded-full text-[10px] font-extrabold text-white bg-[#C08A3E] shadow">
-                              -{it.diskon}%
-                            </span>
-                          )}
-                          <span className="absolute bottom-2 right-2 w-7 h-7 rounded-full bg-white/90 text-[#1E3124] grid place-items-center text-xs font-bold opacity-0 translate-y-2 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-300 shadow">
-                            ↗
-                          </span>
-                        </div>
-                        <div className="shrink-0 px-3 py-2 bg-[#FCF6E8]">
-                          <div className="text-[12px] xl:text-[13px] font-extrabold leading-tight truncate text-[#1A2B1F]">{it.nama}</div>
-                          {Number(it.harga) !== 0 && (
-                            <div className="mt-0.5 flex items-center gap-1.5">
-                              <span className="text-[11px] font-bold text-[#B98234]">Rp {finalPrice.toLocaleString('id-ID')}</span>
-                              {hasDisc && (
-                                <span className="text-[10px] text-[#9A8B7A] line-through">Rp {it.harga.toLocaleString('id-ID')}</span>
-                              )}
-                            </div>
-                          )}
-                        </div>
-                      </motion.button>
-                    )
-                  })}
-                </motion.div>
-              )}
-            </div>
-
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={contentReady ? { opacity: 1 } : { opacity: 0 }}
-              transition={{ duration: 1.2, delay: contentReady ? 0.75 : 0 }}
-              className="flex items-center gap-4 pt-3 shrink-0"
-            >
-              {location && (
-                <span className="flex items-center gap-1.5 font-semibold shrink-0 whitespace-nowrap" style={{ fontSize: 12.5, color: 'rgba(30,49,36,0.72)' }}>
-                  <svg className="w-3.5 h-3.5 shrink-0 text-[#C08A3E]" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 2a7.5 7.5 0 00-7.5 7.5c0 5.25 7.5 12.5 7.5 12.5s7.5-7.25 7.5-12.5A7.5 7.5 0 0012 2zm0 10a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
-                  </svg>
-                  {location}
-                </span>
-              )}
-              <span className="h-px w-12 shrink-0" style={{ backgroundColor: '#C08A3E' }} />
-              <span className="min-w-0">
-                <span className="block text-[12px] font-bold text-[#B98A2F] truncate">{brandTitle || 'Klapa Manis'}</span>
-                {brandTagline && <span className="block text-[11px] text-[#1E3124]/60 truncate">{brandTagline}</span>}
-              </span>
-            </motion.div>
           </div>
+
+          {description && (
+            <motion.p
+              initial={{ opacity: 0, y: 12 }}
+              animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+              transition={{ duration: 0.85, delay: contentReady ? 0.18 : 0, ease: EASE_LUX }}
+              className="mt-2.5 text-[13px] xl:text-[14px] leading-relaxed text-[#5B564C] line-clamp-2 max-w-lg shrink-0"
+            >
+              {description}
+            </motion.p>
+          )}
+
+          {/* Chip adaptif menurut jumlah menu: sedikit -> besar & lapang, banyak -> grid 2 kolom rapat */}
+          {count === 0 ? (
+            <div className="flex-1 grid place-items-center text-sm text-[#9A8B7A]">{ui.noResult}</div>
+          ) : count <= 2 ? (
+            <motion.div
+              initial="hidden"
+              animate={contentReady ? 'visible' : 'hidden'}
+              variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.09, delayChildren: 0.12 } } }}
+              className="flex-1 min-h-0 grid grid-cols-1 sm:grid-cols-2 gap-4 content-center py-4"
+            >
+              {visible.map((it, i) => {
+                const isActive = i === safeIdx
+                return (
+                  <motion.button
+                    key={it.id}
+                    type="button"
+                    onClick={() => setActiveIdx(i)}
+                    variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE_LUX } } }}
+                    style={{ backgroundColor: isActive ? '#FFFDF9' : '#FBF7EE', boxShadow: chipShadow(isActive) }}
+                    className={`rounded-[28px] border border-[#EFE6D3] p-3.5 flex flex-col items-stretch text-left gap-3 transition-transform duration-300 ${isActive ? '-translate-y-1' : 'hover:-translate-y-0.5'}`}
+                  >
+                    {dishPhoto(it) ? (
+                      <img src={dishPhoto(it)!} alt={it.nama} className="w-full h-32 rounded-2xl object-cover ring-1 ring-[#E6DBC7]" loading="lazy" />
+                    ) : (
+                      <div className="w-full h-32 rounded-2xl bg-[#EFE7D8]" />
+                    )}
+                    <div className="px-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className={`${fonts.serif} text-[19px] xl:text-[21px] font-semibold leading-snug truncate ${isActive ? 'text-[#8A5A2B]' : 'text-[#1E3124]'}`}>{it.nama}</div>
+                        {isActive && <span className="w-2 h-2 rounded-full bg-[#C08A3E] shrink-0" />}
+                      </div>
+                      {it.deskripsi && <p className="mt-1 text-[12px] text-[#6E675B] line-clamp-2 leading-relaxed">{it.deskripsi}</p>}
+                    </div>
+                  </motion.button>
+                )
+              })}
+            </motion.div>
+          ) : count === 3 ? (
+            <motion.div
+              initial="hidden"
+              animate={contentReady ? 'visible' : 'hidden'}
+              variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.08, delayChildren: 0.12 } } }}
+              className="flex-1 min-h-0 flex flex-col justify-center gap-4 py-3"
+            >
+              {visible.map((it, i) => {
+                const isActive = i === safeIdx
+                return (
+                  <motion.button
+                    key={it.id}
+                    type="button"
+                    onClick={() => setActiveIdx(i)}
+                    variants={{ hidden: { opacity: 0, y: 16 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: EASE_LUX } } }}
+                    style={{ backgroundColor: isActive ? '#FFFDF9' : '#FBF7EE', boxShadow: chipShadow(isActive) }}
+                    className={`rounded-[26px] border border-[#EFE6D3] px-5 py-4 flex items-center gap-4 transition-transform duration-300 ${isActive ? '-translate-y-0.5' : 'hover:-translate-y-0.5'}`}
+                  >
+                    {renderChipInner(it, 'medium', isActive)}
+                  </motion.button>
+                )
+              })}
+            </motion.div>
+          ) : (
+            <motion.div
+              initial="hidden"
+              animate={contentReady ? 'visible' : 'hidden'}
+              variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } }}
+              className="flex-1 min-h-0 grid grid-cols-2 gap-3.5 content-center py-4"
+            >
+              {visible.map((it, i) => {
+                const isActive = i === safeIdx
+                return (
+                  <motion.button
+                    key={it.id}
+                    type="button"
+                    onClick={() => setActiveIdx(i)}
+                    variants={{ hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE_LUX } } }}
+                    style={{ backgroundColor: isActive ? '#FFFDF9' : '#FBF7EE', boxShadow: chipShadow(isActive) }}
+                    className={`rounded-2xl border border-[#EFE6D3] px-3.5 py-3 flex items-center gap-3 transition-transform duration-300 ${isActive ? '-translate-y-0.5' : 'hover:-translate-y-0.5'}`}
+                  >
+                    {renderChipInner(it, 'compact', isActive)}
+                  </motion.button>
+                )
+              })}
+            </motion.div>
+          )}
+
+          {/* Footer: lokasi & signature */}
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={contentReady ? { opacity: 1 } : { opacity: 0 }}
+            transition={{ duration: 0.9, delay: contentReady ? 0.26 : 0 }}
+            className="pt-2 flex flex-wrap items-center justify-between gap-3 shrink-0"
+          >
+            <span className="flex items-center gap-2 text-[12px] font-medium text-[#1E3124]/65">
+              <svg className="w-3.5 h-3.5 text-[#C08A3E]" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2a7.5 7.5 0 00-7.5 7.5c0 5.25 7.5 12.5 7.5 12.5s7.5-7.25 7.5-12.5A7.5 7.5 0 0012 2zm0 10a2.5 2.5 0 110-5 2.5 2.5 0 010 5z" />
+              </svg>
+              Gronggong, Cirebon
+            </span>
+            {signature && (
+              <span className={`${scriptFont} text-[24px] xl:text-[28px] leading-none`} style={{ color: '#B98A2F' }}>
+                {signature}
+              </span>
+            )}
+          </motion.div>
         </div>
 
-        {/* Kanan: foto diagonal crossfade */}
-        <div className="w-[34%] h-full relative">
-          <div className="absolute inset-0 overflow-hidden" style={{ clipPath: 'polygon(14% 0, 100% 0, 100% 100%, 0% 100%)' }}>
-            <AnimatePresence initial={false}>
-              {coverPhoto ? (
-                <motion.img
-                  key={coverPhoto}
-                  src={coverPhoto}
-                  alt={coverName}
-                  initial={{ opacity: 0, scale: 1.08 }}
-                  animate={{ opacity: 1, scale: 1.02 }}
-                  exit={{ opacity: 0, transition: { duration: 0.4 } }}
-                  transition={{
-                    opacity: { duration: 1.1, ease: EASE_LUX },
-                    scale: { duration: 2.0, ease: EASE_LUX },
-                  }}
-                  className="absolute inset-0 w-full h-full object-cover"
-                />
+        {/* Kanan: bingkai 3D krem */}
+        <div className="w-[45%] h-full relative pl-2 pr-8 xl:pr-12 pt-4 pb-4 flex flex-col min-h-0">
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={{ duration: 1.0, delay: contentReady ? 0.08 : 0, ease: EASE_LUX }}
+            className="flex-1 min-h-0 relative pr-5 pb-5"
+          >
+            {/* Bayangan lantai lembut (statis) */}
+            <div
+              className="absolute bottom-1 left-[14%] right-[12%] h-10 rounded-full pointer-events-none"
+              style={{ background: 'radial-gradient(ellipse at center, rgba(118, 88, 42, 0.24) 0%, rgba(118, 88, 42, 0.08) 55%, transparent 78%)', filter: 'blur(8px)' }}
+            />
+
+            <div className="relative w-full h-full">
+              {frameVariant === 'stacked' ? (
+                <>
+                  {/* Lapis paling belakang: krem terpekat, bergeser paling besar */}
+                  <div
+                    className={`absolute inset-0 ${outerRadius} bg-[#E6DAC3] pointer-events-none border border-[#DFD2B8]`}
+                    style={{ transform: 'translate(18px, 20px)', boxShadow: '0 24px 48px -24px rgba(105, 78, 38, 0.24)' }}
+                  />
+                  {/* Lapis tengah */}
+                  <div
+                    className={`absolute inset-0 ${outerRadius} bg-[#F1E8D6] pointer-events-none border border-[#E4D8C2]`}
+                    style={{ transform: 'translate(9px, 10px)', boxShadow: '0 8px 18px -12px rgba(105, 78, 38, 0.16)' }}
+                  />
+                </>
               ) : (
-                <motion.div
-                  key="empty-cover"
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute inset-0 grid place-items-center bg-stone-200 text-stone-400 text-sm p-6 text-center"
-                >
-                  Foto menu tampil di sini
-                </motion.div>
+                /* Sisi tebal bawah krem untuk bentuk lengkung (extruded cream edge 12px) */
+                <div
+                  className={`absolute inset-x-0 top-0 -bottom-[12px] ${outerRadius} bg-gradient-to-b from-[#EFE5D2] to-[#E6D9C1] pointer-events-none border border-[#E4D8C2]`}
+                  style={{ boxShadow: '0 26px 50px -26px rgba(105, 78, 38, 0.28)' }}
+                />
               )}
-            </AnimatePresence>
-            <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/45 via-transparent to-black/15" />
 
-            {coverName && (
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
-                transition={{ duration: 1.3, delay: contentReady ? 0.4 : 0, ease: EASE_LUX }}
-                className="absolute bottom-8 left-12 right-8 z-10 pointer-events-none"
-              >
-                <div className="text-[10px] font-bold tracking-[0.3em] text-[#E4B862] uppercase">Rekomendasi</div>
-                <div className={`${fonts.serif} text-white text-xl font-bold leading-snug mt-1 drop-shadow`}>{coverName}</div>
-              </motion.div>
-            )}
-          </div>
-
-          {signature && (
-            <motion.div
-              initial={{ opacity: 0, y: -16 }}
-              animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
-              transition={{ duration: 1.5, delay: contentReady ? 0.35 : 0, ease: EASE_LUX }}
-              className="absolute z-10 text-right pointer-events-none"
-              style={{ right: '6%', top: '5%' }}
-            >
+              {/* Bingkai permukaan utama krem terang */}
               <div
-                className={`text-white ${scriptFont}`}
-                style={{ fontSize: 'clamp(28px, 3.2vw, 46px)', lineHeight: 1.15, textShadow: '0 2px 16px rgba(0,0,0,0.6)' }}
+                className={`relative z-10 w-full h-full ${outerRadius} flex flex-col p-[18px] pb-[20px]`}
+                style={{
+                  background: 'linear-gradient(145deg, #FFFEFB 0%, #FCF9F2 55%, #F5EEE0 100%)',
+                  boxShadow: 'inset 0 2px 2px rgba(255,255,255,1), inset 0 -2px 4px rgba(150,118,68,0.10), 0 2px 5px rgba(105,78,38,0.08)',
+                }}
               >
-                {signature}
+                {/* Celah dalam bingkai tempat foto duduk (bayangan masuk -> kesan 3D mendalam) */}
+                <div
+                  className={`relative w-full flex-1 min-h-0 overflow-hidden ${innerRadius}`}
+                  style={{ boxShadow: '0 0 0 1px #DFD3BB, 0 2px 0 rgba(255,255,255,0.95)' }}
+                >
+                  <SmoothPhotoStage src={currentPhoto} allSources={allPhotoSources} alt={currentDish?.nama || ''} />
+                  {/* Bayangan dalam jatuh dari tepi atas bingkai ke permukaan foto */}
+                  <div
+                    className={`absolute inset-0 pointer-events-none ${innerRadius}`}
+                    style={{ boxShadow: 'inset 0 14px 26px -8px rgba(72, 50, 18, 0.32), inset 4px 0 16px -8px rgba(72, 50, 18, 0.18)' }}
+                  />
+                </div>
               </div>
-              <motion.div
-                initial={{ scaleX: 0 }}
-                animate={contentReady ? { scaleX: 1 } : { scaleX: 0 }}
-                transition={{ duration: 1.2, delay: contentReady ? 0.5 : 0, ease: EASE_LUX }}
-                className="ml-auto mt-2 h-[2px] w-16 origin-right bg-[#E8B44A]"
-              />
-            </motion.div>
+            </div>
+          </motion.div>
+
+          {/* Caption di bawah bingkai + tombol ‹ › krem 3D */}
+          {currentDish && (
+            <div className="pt-4 flex items-center gap-3 shrink-0">
+              <CreamArrowBtn direction="prev" onClick={() => step(-1)} />
+              <div className="flex-1 text-center min-w-0 px-1">
+                <div className="text-[10px] font-bold tracking-[0.25em] text-[#B98234] uppercase">
+                  Pilihan Sajian · {safeIdx + 1} dari {count}
+                </div>
+                <h2 className={`mt-0.5 ${fonts.serif} text-[20px] xl:text-[23px] font-bold text-[#1E3124] leading-tight truncate`}>
+                  {currentDish.nama}
+                </h2>
+                {currentDish.deskripsi && (
+                  <p className="text-[12px] text-[#6E675B] line-clamp-1 mt-0.5">{currentDish.deskripsi}</p>
+                )}
+              </div>
+              <CreamArrowBtn direction="next" onClick={() => step(1)} />
+            </div>
           )}
         </div>
       </div>
-
-      <DetailModal data={detail} onClose={() => setDetail(null)} />
     </div>
+  )
+}
+
+// Tombol panah krem berdimensi 3D lembut (sisi tebal krem di bawah)
+function CreamArrowBtn({ direction, onClick }: { direction: 'prev' | 'next'; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-label={direction === 'prev' ? 'Sajian sebelumnya' : 'Sajian berikutnya'}
+      className="w-10 h-10 rounded-full bg-[#FFFCF6] text-[#8A5A2B] text-xl font-bold grid place-items-center shrink-0 transition-transform duration-150 active:translate-y-[3px]"
+      style={{
+        border: '1px solid #EDE3CF',
+        boxShadow: '0 4px 0 #E2D5BC, 0 10px 20px -12px rgba(105, 78, 38, 0.3), inset 0 1px 1px rgba(255,255,255,1)',
+      }}
+    >
+      {direction === 'prev' ? '‹' : '›'}
+    </button>
   )
 }

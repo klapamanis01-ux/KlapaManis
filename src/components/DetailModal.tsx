@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion } from 'framer-motion'
+import SmoothPhotoStage from './SmoothPhotoStage'
 import { EASE_LUX } from './motion/ease'
 
 type Data = { title: string; image: string | null; images?: string[]; desc?: string | null; price?: string | null }
@@ -90,36 +91,13 @@ export default function DetailModal({ data, onClose, imageOnly = false }: {
 
             <div className="relative overflow-hidden bg-black/10">
               <div className={imageOnly ? 'relative w-full h-[72svh] sm:h-[72vh]' : 'relative w-full h-60 sm:h-72'}>
-                <AnimatePresence initial={false} custom={dir}>
-                  {currentImg ? (
-                    <motion.img
-                      key={currentImg + imgIdx}
-                      src={currentImg}
-                      alt={data.title}
-                      custom={dir}
-                      className="absolute inset-0 w-full h-full object-cover"
-                      variants={{
-                        enter: (d: number) => ({ opacity: 0, x: d > 0 ? 50 : -50, scale: 1.04 }),
-                        center: { opacity: 1, x: 0, scale: 1 },
-                        exit: (d: number) => ({ opacity: 0, x: d > 0 ? -50 : 50, scale: 0.98 }),
-                      }}
-                      initial="enter"
-                      animate="center"
-                      exit="exit"
-                      transition={{ duration: 0.65, ease: EASE_LUX }}
-                      drag="x"
-                      dragConstraints={{ left: 0, right: 0 }}
-                      dragElastic={0.2}
-                      onDragEnd={(_, info) => {
-                        if (allImages.length <= 1) return
-                        if (info.offset.x < -55) goNext()
-                        else if (info.offset.x > 55) goPrev()
-                      }}
-                    />
-                  ) : (
-                    <div className="absolute inset-0 bg-[#EFE7D3] grid place-items-center text-stone-400 text-sm">No image</div>
-                  )}
-                </AnimatePresence>
+                <SmoothPhotoStage
+                  src={currentImg || null}
+                  allSources={allImages}
+                  alt={data.title}
+                  className="absolute inset-0"
+                  duration={0.65}
+                />
               </div>
 
               {allImages.length > 1 && (

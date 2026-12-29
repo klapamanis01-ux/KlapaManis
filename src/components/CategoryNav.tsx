@@ -19,21 +19,20 @@ export default function CategoryNav({ active, onSelect, bgColor='#FAF7F2' }: { a
             type="button"
             key={value}
             onClick={() => onSelect(value)}
-            whileTap={{ scale: 0.92 }}
-            whileHover={{ y: -2 }}
-            transition={{ type: 'spring', stiffness: 190, damping: 22 }}
+            whileTap={{ scale: 0.94 }}
+            transition={{ type: 'spring', stiffness: 300, damping: 23 }}
             className="shrink-0 flex flex-col items-center gap-1 min-w-[56px]"
           >
-            {/* Mobile: round 3D buttons */}
+            {/* Mobile: tombol bulat krem 3D lembut — ukuran & posisi tetap w-14 h-14 */}
             <div
-              className={[
-                'sm:hidden w-14 h-14 rounded-full flex items-center justify-center border-2 overflow-hidden transition-all duration-150',
-                'shadow-[0_6px_0_rgba(0,0,0,0.3),0_8px_16px_rgba(0,0,0,0.25)] hover:shadow-[0_8px_0_rgba(0,0,0,0.3),0_10px_20px_rgba(0,0,0,0.3)] hover:-translate-y-0.5 active:shadow-[0_2px_0_rgba(0,0,0,0.3),0_3px_8px_rgba(0,0,0,0.2)] active:translate-y-[3px]',
-                isActive
-                  ? 'bg-[#1E3124] border-[#1E3124] shadow-[0_6px_0_rgba(10,18,12,0.5),0_8px_16px_rgba(0,0,0,0.35)]'
-                  : 'border-[#E8E0C8]',
-              ].join(' ')}
-              style={isActive ? undefined : {background: bgColor}}
+              className="catnav-round sm:hidden w-14 h-14 rounded-full flex items-center justify-center relative transition-colors duration-300"
+              style={{
+                backgroundColor: isActive ? '#FFFDF8' : '#FAF5EB',
+                border: isActive ? '2px solid #C08A3E' : '2px solid #EFE5D3',
+                boxShadow: isActive
+                  ? '0 4px 0 #D8C09A, 0 12px 24px -10px rgba(160, 115, 40, 0.28), inset 0 1px 2px rgba(255,255,255,1)'
+                  : '0 4px 0 #E6DBC6, 0 10px 18px -12px rgba(105, 78, 38, 0.24), inset 0 1px 2px rgba(255,255,255,1)',
+              }}
             >
               {label === 'Gallery' ? (
                 <img src="/icons/Gallery.svg" alt={label} className="w-[30px] h-[30px] object-contain shrink-0" />
@@ -43,18 +42,22 @@ export default function CategoryNav({ active, onSelect, bgColor='#FAF7F2' }: { a
                 <img
                   src={`/icons/${label}.png`}
                   alt={label}
-                  className={['w-[30px] h-[30px] object-contain shrink-0 transition-all duration-200', isActive ? 'brightness-0 invert' : ''].join(' ')}
+                  className="w-[30px] h-[30px] object-contain shrink-0"
                   loading="lazy"
                   onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = 'none' }}
                 />
               )}
             </div>
             {/* Mobile: label text */}
-            <span className="sm:hidden text-[10px] font-bold text-[#1E3124] whitespace-nowrap">{label}</span>
+            <span
+              className={`catnav-label sm:hidden text-[10px] font-semibold whitespace-nowrap transition-colors duration-300 ${isActive ? 'text-[#B98234]' : 'text-[#1E3124]'}`}
+            >
+              {label}
+            </span>
             {/* Desktop: combo box buttons */}
             <div
               className={[
-                'hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 transition-all duration-200 cursor-pointer',
+                'catnav-combo hidden sm:flex items-center gap-2 px-4 py-2.5 rounded-xl border-2 transition-all duration-200 cursor-pointer',
                 'shadow-[0_3px_0_rgba(0,0,0,0.12),0_4px_12px_rgba(0,0,0,0.08)] hover:shadow-[0_5px_0_rgba(0,0,0,0.12),0_6px_16px_rgba(0,0,0,0.12)] hover:-translate-y-0.5 active:shadow-[0_1px_0_rgba(0,0,0,0.12),0_2px_6px_rgba(0,0,0,0.08)] active:translate-y-[2px]',
                 isActive
                   ? 'bg-[#1E3124] border-[#1E3124] text-white'
