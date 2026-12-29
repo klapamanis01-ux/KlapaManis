@@ -29,7 +29,7 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
   fonts: DesktopFonts
   logoUrl: string
 }) {
-  const { navigate, prefetch, revealDelay } = useNavMotion()
+  const { navigate, prefetch, contentReady } = useNavMotion()
   const [searchOpen, setSearchOpen] = useState(false)
   const [playVideo, setPlayVideo] = useState(false)
 
@@ -41,7 +41,6 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
   const imgX = useTransform(sx, [-0.5, 0.5], [-14, 14])
   const imgY = useTransform(sy, [-0.5, 0.5], [-10, 10])
 
-  const base = revealDelay
 
   return (
     <div data-device="desktop" className={`h-[100dvh] w-full overflow-hidden relative flex flex-col ${fonts.sans}`} style={{ background: bg }}>
@@ -54,14 +53,14 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
             {/* Eyebrow dengan garis emas menggambar */}
             <motion.div
               initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.8, delay: base + 0.08, ease: EASE_LUX }}
+              animate={contentReady ? { opacity: 1, x: 0 } : { opacity: 0, x: -20 }}
+              transition={{ duration: 1.3, delay: contentReady ? 0.05 : 0, ease: EASE_LUX }}
               className="flex items-center gap-3"
             >
               <motion.span
                 initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.9, delay: base + 0.1, ease: EASE_LUX }}
+                animate={contentReady ? { scaleX: 1 } : { scaleX: 0 }}
+                transition={{ duration: 1.4, delay: contentReady ? 0.1 : 0, ease: EASE_LUX }}
                 className="h-[2px] w-8 origin-left rounded-full bg-[#C08A3E]"
               />
               <span className="text-[11px] xl:text-[12px] font-bold tracking-[0.32em]" style={{ color: '#B98A2F' }}>
@@ -73,8 +72,8 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
             <div className="overflow-hidden mt-2 py-1 -my-1">
               <motion.h1
                 initial={{ y: '112%' }}
-                animate={{ y: '0%' }}
-                transition={{ duration: 1.15, delay: base + 0.16, ease: EASE_LUX }}
+                animate={contentReady ? { y: '0%' } : { y: '112%' }}
+                transition={{ duration: 1.6, delay: contentReady ? 0.12 : 0, ease: EASE_LUX }}
                 className={`${fonts.serif} font-bold text-[#1E3124] leading-[1.04] tracking-tight`}
                 style={{ fontSize: 'clamp(44px, 5.6vw, 86px)', textShadow: '0 2px 12px rgba(30,49,36,0.06)' }}
               >
@@ -86,8 +85,8 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
               <div className="overflow-hidden mt-1 py-0.5">
                 <motion.div
                   initial={{ y: '108%' }}
-                  animate={{ y: '0%' }}
-                  transition={{ duration: 1.1, delay: base + 0.24, ease: EASE_LUX }}
+                  animate={contentReady ? { y: '0%' } : { y: '108%' }}
+                  transition={{ duration: 1.5, delay: contentReady ? 0.28 : 0, ease: EASE_LUX }}
                   className={`${fonts.serif} font-semibold leading-[1.16]`}
                   style={{ color: '#8A5A2B', fontSize: 'clamp(20px, 2.5vw, 38px)' }}
                 >
@@ -99,8 +98,8 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
             {description && (
               <motion.p
                 initial={{ opacity: 0, y: 26 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, delay: base + 0.3, ease: EASE_LUX }}
+                animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
+                transition={{ duration: 1.3, delay: contentReady ? 0.42 : 0, ease: EASE_LUX }}
                 className="mt-4 text-[13px] xl:text-[14px] leading-relaxed text-[#1E3124]/70 max-w-md line-clamp-3"
               >
                 {description}
@@ -110,8 +109,8 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
             {/* CTA */}
             <motion.div
               initial={{ opacity: 0, y: 26 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: base + 0.38, ease: EASE_LUX }}
+              animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 26 }}
+              transition={{ duration: 1.3, delay: contentReady ? 0.56 : 0, ease: EASE_LUX }}
               className="mt-6 flex flex-wrap items-center gap-3"
             >
               <motion.button
@@ -153,8 +152,8 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
             {(avatars.length > 0 || note) && (
               <motion.div
                 initial={{ opacity: 0, y: 22 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, delay: base + 0.45, ease: EASE_LUX }}
+                animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 22 }}
+                transition={{ duration: 1.2, delay: contentReady ? 0.7 : 0, ease: EASE_LUX }}
                 className="mt-6 flex items-center gap-4"
               >
                 {avatars.length > 0 && (
@@ -165,9 +164,9 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
                         src={a}
                         alt=""
                         initial={{ scale: 0.4, opacity: 0, y: 16 }}
-                        animate={{ scale: 1, opacity: 1, y: 0 }}
+                        animate={contentReady ? { scale: 1, opacity: 1, y: 0 } : { scale: 0.4, opacity: 0, y: 16 }}
                         whileHover={{ y: -6, scale: 1.12, zIndex: 30 }}
-                        transition={{ type: 'spring', stiffness: 230, damping: 24, delay: base + 0.45 + i * 0.06 }}
+                        transition={{ type: 'spring', stiffness: 130, damping: 20, delay: contentReady ? 0.7 + i * 0.11 : 0 }}
                         className="w-10 h-10 xl:w-11 xl:h-11 rounded-full object-cover border-2 border-white shadow-md cursor-pointer"
                         loading="lazy"
                       />
@@ -182,8 +181,8 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
           {/* Footer kiri */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.95, delay: base + 0.55 }}
+            animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
+            transition={{ duration: 1.2, delay: contentReady ? 0.85 : 0, ease: EASE_LUX }}
             className="flex flex-wrap items-center justify-between gap-3 pt-2 shrink-0"
           >
             {location && (
@@ -220,7 +219,7 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
                   alt=""
                   initial={{ scale: 1.26 }}
                   animate={{ scale: 1.06 }}
-                  transition={{ duration: 2.3, delay: base, ease: EASE_LUX }}
+                  transition={{ duration: 2.3, ease: EASE_LUX }}
                   className="w-full h-full object-cover"
                 />
               </motion.div>
@@ -241,8 +240,8 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
           {/* Aksi kecil di sudut foto (opsional quick search tetap ada di header) */}
           <motion.div
             initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1.0, delay: base + 0.65, ease: EASE_LUX }}
+            animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
+            transition={{ duration: 1.3, delay: contentReady ? 0.9 : 0, ease: EASE_LUX }}
             className="absolute bottom-7 right-7 z-10 hidden xl:block"
           >
             <button

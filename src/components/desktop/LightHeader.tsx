@@ -63,7 +63,7 @@ export default function LightHeader({ brandTitle, brandSub, active, searchItems,
   logoUrl: string
   actions?: boolean // dipertahankan untuk kompatibilitas; tombol aksi tetap di kanan header
 }) {
-  const { navigate, prefetch, isPending, pendingHref, revealDelay } = useNavMotion()
+  const { navigate, prefetch, isPending, pendingHref } = useNavMotion()
 
   // Tab yang tampil aktif langsung ikut klik (tidak menunggu server merespons) -> underline langsung meluncur
   const targetTab = pendingHref ? TABS.find((t) => t.href === pendingHref.split('?')[0])?.value : undefined

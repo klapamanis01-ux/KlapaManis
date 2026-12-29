@@ -10,6 +10,11 @@ import { EASE_LUX } from '../motion/ease'
 
 export type GalleryPhoto = { id: number; imageUrl: string; title: string | null; deskripsi: string | null }
 
+const fadeUpVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE_LUX } },
+}
+
 export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, eyebrow, title1, title2, titleFallback, description, items, location, searchItems, reservasiHref, ui, fonts, coverPhotoProp, logoUrl }: {
   brandTitle: string
   brandSub: string
@@ -29,9 +34,8 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
   coverPhotoProp?: string
   logoUrl: string
 }) {
-  const { revealDelay } = useNavMotion()
+  const { contentReady } = useNavMotion()
   const [zoom, setZoom] = useState<GalleryPhoto | null>(null)
-  const base = revealDelay
 
   const visible = items.slice(0, 6)
   const autoCover = visible.length > 0 ? visible[0] : null
@@ -47,25 +51,20 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
         <div className="w-[66%] h-full flex flex-col pl-[5%] pr-5 xl:pr-8 pb-5">
           <div className="flex-1 min-h-0 flex flex-col pt-3 xl:pt-5">
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.75, delay: base + 0.06, ease: EASE_LUX }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+              transition={{ duration: 1.3, delay: contentReady ? 0.05 : 0, ease: EASE_LUX }}
               className="flex items-center gap-3 shrink-0"
             >
-              <motion.span
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.9, delay: base + 0.08, ease: EASE_LUX }}
-                className="h-[2px] w-7 origin-left rounded-full bg-[#C08A3E]"
-              />
+              <span className="h-[2px] w-7 rounded-full bg-[#C08A3E]" />
               <span className="text-[11px] xl:text-[12px] font-bold tracking-[0.32em]" style={{ color: '#B98A2F' }}>{eyebrow}</span>
             </motion.div>
 
-            <div className="overflow-hidden mt-1.5 shrink-0">
+            <div className="overflow-hidden mt-1.5 shrink-0 py-0.5">
               <motion.h1
                 initial={{ y: '110%' }}
-                animate={{ y: '0%' }}
-                transition={{ duration: 1.1, delay: base + 0.12, ease: EASE_LUX }}
+                animate={contentReady ? { y: '0%' } : { y: '110%' }}
+                transition={{ duration: 1.6, delay: contentReady ? 0.1 : 0, ease: EASE_LUX }}
                 className={`${fonts.serif} font-bold leading-[1.14]`}
                 style={{ fontSize: 'clamp(20px, 2.3vw, 33px)' }}
               >
@@ -82,9 +81,9 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
 
             {description && (
               <motion.p
-                initial={{ opacity: 0, y: 22 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, delay: base + 0.2, ease: EASE_LUX }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                transition={{ duration: 1.4, delay: contentReady ? 0.35 : 0, ease: EASE_LUX }}
                 className="mt-2 leading-relaxed max-w-xl shrink-0 line-clamp-2"
                 style={{ fontSize: 13.5, color: '#5B564C' }}
               >
@@ -95,25 +94,35 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
             <div className="mt-3 xl:mt-4 flex-1 min-h-0">
               {items.length === 0 ? (
                 <motion.div
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial="hidden"
+                  animate={contentReady ? 'visible' : 'hidden'}
+                  variants={fadeUpVariants}
                   className="rounded-2xl border bg-white/70 p-6 text-center text-sm text-[#9A8B7A]"
                   style={{ borderColor: '#EEE8D8' }}
                 >
                   {ui.noResult}
                 </motion.div>
               ) : (
-                <div className={`grid grid-cols-3 gap-3 xl:gap-4 h-full ${visible.length > 3 ? 'grid-rows-2' : 'grid-rows-1 max-h-full content-start'}`}>
-                  {visible.map((it, i) => (
+                <motion.div
+                  initial="hidden"
+                  animate={contentReady ? 'visible' : 'hidden'}
+                  variants={{
+                    hidden: {},
+                    visible: { transition: { staggerChildren: 0.42, delayChildren: 0.5 } },
+                  }}
+                  className="grid grid-cols-3 grid-rows-2 gap-3 xl:gap-4 h-full"
+                >
+                  {visible.map((it) => (
                     <motion.button
                       key={it.id}
+                      variants={{
+                        hidden: { opacity: 0, y: 56, scale: 0.94 },
+                        visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 1.5, ease: EASE_LUX } },
+                      }}
                       onClick={() => setZoom(it)}
-                      initial={{ opacity: 0, y: 42, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      transition={{ duration: 0.95, delay: base + 0.2 + i * 0.06, ease: EASE_LUX }}
-                      whileHover={{ y: -6 }}
+                      whileHover={{ y: -5, transition: { duration: 0.35, ease: EASE_LUX } }}
                       whileTap={{ scale: 0.975 }}
-                      className="group rounded-2xl overflow-hidden border text-left relative min-h-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C08A3E]"
+                      className="group rounded-2xl overflow-hidden border text-left relative min-h-0 max-h-[250px] self-start h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C08A3E]"
                       style={{
                         borderColor: '#EFE7D3',
                         backgroundColor: '#FCF6E8',
@@ -146,14 +155,14 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
                       )}
                     </motion.button>
                   ))}
-                </div>
+                </motion.div>
               )}
             </div>
 
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.95, delay: base + 0.45 }}
+              animate={contentReady ? { opacity: 1 } : { opacity: 0 }}
+              transition={{ duration: 1.2, delay: contentReady ? 0.75 : 0 }}
               className="flex items-center gap-4 pt-3 shrink-0"
             >
               {location && (
@@ -183,12 +192,12 @@ export default function GalleryLight({ brandTitle, brandSub, brandTagline, bg, e
                   onClick={() => setZoom(cover)}
                   className="absolute inset-0 w-full h-full block group cursor-zoom-in"
                   aria-label="Perbesar foto"
-                  initial={{ opacity: 0, scale: 1.16 }}
-                  animate={{ opacity: 1, scale: 1.03 }}
-                  exit={{ opacity: 0, transition: { duration: 0.9, ease: 'easeInOut' } }}
+                  initial={{ opacity: 0, scale: 1.08 }}
+                  animate={{ opacity: 1, scale: 1.02 }}
+                  exit={{ opacity: 0, transition: { duration: 0.4 } }}
                   transition={{
-                    opacity: { duration: 1.25, delay: base * 0.5, ease: EASE_LUX },
-                    scale: { duration: 2.4, ease: EASE_LUX },
+                    opacity: { duration: 1.1, ease: EASE_LUX },
+                    scale: { duration: 2.0, ease: EASE_LUX },
                   }}
                 >
                   <img src={cover.imageUrl} alt={cover.title || ''} className="w-full h-full object-cover transition-transform duration-1000 group-hover:scale-105" />

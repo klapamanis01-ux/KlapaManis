@@ -10,7 +10,11 @@ import type { UiLabels, DesktopFonts } from '@/lib/siteInfo'
 import { useNavMotion } from '../motion/NavigationProvider'
 import { EASE_LUX } from '../motion/ease'
 
-// Halaman kategori desktop: grid elastis (selalu muat 2 baris tanpa terpotong) + foto diagonal crossfade.
+const fadeUpVariants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE_LUX } },
+}
+
 export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, active, bg, eyebrow, title1, title2, titleFallback, description, items, location, signature, scriptFont, fonts, searchItems, reservasiHref, ui, coverPhotoProp, logoUrl }: {
   brandTitle: string
   brandSub: string
@@ -33,14 +37,13 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
   coverPhotoProp?: string
   logoUrl: string
 }) {
-  const { revealDelay } = useNavMotion()
+  const { contentReady } = useNavMotion()
   const [detail, setDetail] = useState<{ title: string; image: string | null; images?: string[]; desc?: string | null; price?: string | null } | null>(null)
 
   const visible = items.slice(0, 6)
   const autoCover = items.length > 0 ? dishPhoto(items[0]) : null
   const coverPhoto = coverPhotoProp || autoCover
   const coverName = coverPhotoProp ? '' : (items.length > 0 ? items[0].nama : '')
-  const base = revealDelay
 
   const openDish = (it: Dish) => {
     const hasDisc = (it.diskon || 0) > 0
@@ -65,30 +68,23 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
 
       <div className="flex-1 min-h-0 w-full relative flex">
         {/* Kiri */}
-        <div className="w-[66%] h-full flex flex-col pl-[5%] pr-5 xl:pr-8 pt-2 pb-5">
+        <div className="w-[66%] h-full flex flex-col pl-[5%] pr-5 xl:pr-8 pb-5">
           <div className="flex-1 min-h-0 flex flex-col pt-3 xl:pt-5">
-            {/* Eyebrow */}
             <motion.div
-              initial={{ opacity: 0, x: -20 }}
-              animate={{ opacity: 1, x: 0 }}
-              transition={{ duration: 0.75, delay: base + 0.06, ease: EASE_LUX }}
+              initial={{ opacity: 0, y: 20 }}
+              animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+              transition={{ duration: 1.3, delay: contentReady ? 0.05 : 0, ease: EASE_LUX }}
               className="flex items-center gap-3 shrink-0"
             >
-              <motion.span
-                initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.9, delay: base + 0.08, ease: EASE_LUX }}
-                className="h-[2px] w-7 origin-left rounded-full bg-[#C08A3E]"
-              />
+              <span className="h-[2px] w-7 rounded-full bg-[#C08A3E]" />
               <span className="text-[11px] xl:text-[12px] font-bold tracking-[0.32em]" style={{ color: '#B98A2F' }}>{eyebrow}</span>
             </motion.div>
 
-            {/* Judul */}
-            <div className="overflow-hidden mt-1.5 shrink-0">
+            <div className="overflow-hidden mt-1.5 shrink-0 py-0.5">
               <motion.h1
                 initial={{ y: '110%' }}
-                animate={{ y: '0%' }}
-                transition={{ duration: 1.1, delay: base + 0.12, ease: EASE_LUX }}
+                animate={contentReady ? { y: '0%' } : { y: '110%' }}
+                transition={{ duration: 1.6, delay: contentReady ? 0.1 : 0, ease: EASE_LUX }}
                 className={`${fonts.serif} font-bold leading-[1.14]`}
                 style={{ fontSize: 'clamp(20px, 2.3vw, 33px)' }}
               >
@@ -105,9 +101,9 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
 
             {description && (
               <motion.p
-                initial={{ opacity: 0, y: 22 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, delay: base + 0.2, ease: EASE_LUX }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                transition={{ duration: 1.4, delay: contentReady ? 0.35 : 0, ease: EASE_LUX }}
                 className="mt-2 leading-relaxed max-w-xl shrink-0 line-clamp-2"
                 style={{ fontSize: 13.5, color: '#5B564C' }}
               >
@@ -115,20 +111,29 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
               </motion.p>
             )}
 
-            {/* Grid elastis — tidak pernah mendorong footer keluar layar */}
+            {/* Grid selalu 2 baris track -> 1 sampai 6 kartu punya tinggi yang identik dengan baris di Makanan, tidak pernah memanjang */}
             <div className="mt-3 xl:mt-4 flex-1 min-h-0">
               {items.length === 0 ? (
                 <motion.div
-                  initial={{ opacity: 0, y: 14 }}
-                  animate={{ opacity: 1, y: 0 }}
+                  initial="hidden"
+                  animate={contentReady ? 'visible' : 'hidden'}
+                  variants={fadeUpVariants}
                   className="rounded-2xl border bg-white/70 p-6 text-center text-sm text-[#9A8B7A]"
                   style={{ borderColor: '#EEE8D8' }}
                 >
                   {ui.noResult}
                 </motion.div>
               ) : (
-                <div className={`grid grid-cols-3 gap-3 xl:gap-4 h-full ${visible.length > 3 ? 'grid-rows-2' : 'grid-rows-1 max-h-full content-start'}`}>
-                  {visible.map((it, i) => {
+                <motion.div
+                  initial="hidden"
+                  animate={contentReady ? 'visible' : 'hidden'}
+                  variants={{
+                    hidden: {},
+                    visible: { transition: { staggerChildren: 0.42, delayChildren: 0.5 } },
+                  }}
+                  className="grid grid-cols-3 grid-rows-2 gap-3 xl:gap-4 h-full"
+                >
+                  {visible.map((it) => {
                     const hasDisc = (it.diskon || 0) > 0
                     const finalPrice = hasDisc ? Math.round(it.harga * (1 - (it.diskon || 0) / 100)) : it.harga
                     const img = it.desktopPhotoUrl || it.photoUrl
@@ -136,13 +141,14 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
                       <motion.button
                         key={it.id}
                         type="button"
+                        variants={{
+                          hidden: { opacity: 0, y: 56, scale: 0.94 },
+                          visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 1.5, ease: EASE_LUX } },
+                        }}
                         onClick={() => openDish(it)}
-                        initial={{ opacity: 0, y: 42, scale: 0.95 }}
-                        animate={{ opacity: 1, y: 0, scale: 1 }}
-                        transition={{ duration: 0.95, delay: base + 0.2 + i * 0.06, ease: EASE_LUX }}
-                        whileHover={{ y: -6 }}
+                        whileHover={{ y: -5, transition: { duration: 0.35, ease: EASE_LUX } }}
                         whileTap={{ scale: 0.975 }}
-                        className="group rounded-2xl overflow-hidden border text-left flex flex-col min-h-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C08A3E]"
+                        className="group rounded-2xl overflow-hidden border text-left flex flex-col min-h-0 max-h-[250px] self-start h-full focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C08A3E]"
                         style={{
                           borderColor: '#E7D9B8',
                           backgroundColor: '#FCF6E8',
@@ -184,15 +190,14 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
                       </motion.button>
                     )
                   })}
-                </div>
+                </motion.div>
               )}
             </div>
 
-            {/* Footer selalu terlihat */}
             <motion.div
               initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              transition={{ duration: 0.95, delay: base + 0.45 }}
+              animate={contentReady ? { opacity: 1 } : { opacity: 0 }}
+              transition={{ duration: 1.2, delay: contentReady ? 0.75 : 0 }}
               className="flex items-center gap-4 pt-3 shrink-0"
             >
               {location && (
@@ -212,7 +217,7 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
           </div>
         </div>
 
-        {/* Kanan: foto diagonal dengan crossfade */}
+        {/* Kanan: foto diagonal crossfade */}
         <div className="w-[34%] h-full relative">
           <div className="absolute inset-0 overflow-hidden" style={{ clipPath: 'polygon(14% 0, 100% 0, 100% 100%, 0% 100%)' }}>
             <AnimatePresence initial={false}>
@@ -221,12 +226,12 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
                   key={coverPhoto}
                   src={coverPhoto}
                   alt={coverName}
-                  initial={{ opacity: 0, scale: 1.16 }}
-                  animate={{ opacity: 1, scale: 1.03 }}
-                  exit={{ opacity: 0, transition: { duration: 0.9, ease: 'easeInOut' } }}
+                  initial={{ opacity: 0, scale: 1.08 }}
+                  animate={{ opacity: 1, scale: 1.02 }}
+                  exit={{ opacity: 0, transition: { duration: 0.4 } }}
                   transition={{
-                    opacity: { duration: 1.25, delay: base * 0.5, ease: EASE_LUX },
-                    scale: { duration: 2.4, ease: EASE_LUX },
+                    opacity: { duration: 1.1, ease: EASE_LUX },
+                    scale: { duration: 2.0, ease: EASE_LUX },
                   }}
                   className="absolute inset-0 w-full h-full object-cover"
                 />
@@ -244,12 +249,11 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
             </AnimatePresence>
             <div className="absolute inset-0 pointer-events-none bg-gradient-to-t from-black/45 via-transparent to-black/15" />
 
-            {/* Nama hidangan sampul di bawah foto */}
             {coverName && (
               <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 1.0, delay: base + 0.32, ease: EASE_LUX }}
+                initial={{ opacity: 0, y: 20 }}
+                animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 20 }}
+                transition={{ duration: 1.3, delay: contentReady ? 0.4 : 0, ease: EASE_LUX }}
                 className="absolute bottom-8 left-12 right-8 z-10 pointer-events-none"
               >
                 <div className="text-[10px] font-bold tracking-[0.3em] text-[#E4B862] uppercase">Rekomendasi</div>
@@ -258,12 +262,11 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
             )}
           </div>
 
-          {/* Signature font script di sudut kanan atas foto (tidak menabrak navigasi lagi) */}
           {signature && (
             <motion.div
-              initial={{ opacity: 0, y: -20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 1.1, delay: base + 0.3, ease: EASE_LUX }}
+              initial={{ opacity: 0, y: -16 }}
+              animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: -16 }}
+              transition={{ duration: 1.5, delay: contentReady ? 0.35 : 0, ease: EASE_LUX }}
               className="absolute z-10 text-right pointer-events-none"
               style={{ right: '6%', top: '5%' }}
             >
@@ -275,8 +278,8 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
               </div>
               <motion.div
                 initial={{ scaleX: 0 }}
-                animate={{ scaleX: 1 }}
-                transition={{ duration: 0.95, delay: base + 0.45, ease: EASE_LUX }}
+                animate={contentReady ? { scaleX: 1 } : { scaleX: 0 }}
+                transition={{ duration: 1.2, delay: contentReady ? 0.5 : 0, ease: EASE_LUX }}
                 className="ml-auto mt-2 h-[2px] w-16 origin-right bg-[#E8B44A]"
               />
             </motion.div>

@@ -7,14 +7,13 @@ const useIsoLayoutEffect = typeof window !== 'undefined' ? useLayoutEffect : use
 const SESSION_KEY = 'km_intro_seen_v1'
 const DURATION = 1.4
 
-export default function Preloader({ onRevealDelay }: { onRevealDelay: (delay: number) => void }) {
+export default function Preloader({ onWillShow, onFinished }: { onWillShow: () => void; onFinished: () => void }) {
   const [visible, setVisible] = useState(true)
   const [runAnim, setRunAnim] = useState(false)
   const [pct, setPct] = useState(0)
   const initRef = useRef(false)
 
-  // Layout effect sebelum paint: tentukan sekali saja apakah sesi ini perlu preloader.
-  // Dijaga initRef supaya aman terhadap double-invoke React StrictMode.
+  // Sebelum paint: tentukan sekali apakah sesi ini perlu preloader (aman StrictMode via initRef).
   useIsoLayoutEffect(() => {
     if (initRef.current) return
     initRef.current = true
@@ -26,20 +25,18 @@ export default function Preloader({ onRevealDelay }: { onRevealDelay: (delay: nu
       return
     }
     try { sessionStorage.setItem(SESSION_KEY, '1') } catch {}
-    onRevealDelay(DURATION + 0.2)
+    onWillShow()
     setRunAnim(true)
-  }, [onRevealDelay])
+  }, [onWillShow])
 
-  // Animasi counter & timer terpisah — aman di-stop & dijalankan ulang oleh StrictMode.
   useEffect(() => {
     if (!runAnim) return
     const controls = animate(0, 100, {
       duration: DURATION,
-      // Ease-in-out halus agar angka berjalan merata 0 -> 100 (tidak melompat ke 94% di awal)
       ease: [0.42, 0, 0.58, 1],
       onUpdate: (v) => setPct(Math.round(v)),
     })
-    const t = setTimeout(() => setVisible(false), DURATION * 1000)
+    const t = setTimeout(() => setVisible(false), DURATION * 1000 + 80)
     return () => {
       controls.stop()
       clearTimeout(t)
@@ -48,11 +45,10 @@ export default function Preloader({ onRevealDelay }: { onRevealDelay: (delay: nu
 
   const dismiss = () => {
     setVisible(false)
-    onRevealDelay(0)
   }
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={onFinished}>
       {visible && (
         <motion.div
           key="km-preloader"
@@ -65,16 +61,16 @@ export default function Preloader({ onRevealDelay }: { onRevealDelay: (delay: nu
           {/* Lapis emas di belakang */}
           <motion.div
             className="absolute inset-0 bg-[#C08A3E]"
-            exit={{ y: '-100%', transition: { duration: 0.95, ease: EASE_CURTAIN } }}
+            exit={{ y: '-100%', transition: { duration: 1.05, ease: EASE_CURTAIN } }}
           />
           {/* Panel krem utama */}
           <motion.div
             className="absolute inset-0 flex flex-col items-center justify-center bg-[#FAF6EE] text-[#1E3124] px-6 overflow-hidden"
-            exit={{ y: '-100%', transition: { duration: 1.0, delay: 0.06, ease: EASE_CURTAIN } }}
+            exit={{ y: '-100%', transition: { duration: 1.15, delay: 0.06, ease: EASE_CURTAIN } }}
           >
             <motion.div
               className="flex flex-col items-center text-center"
-              exit={{ opacity: 0, y: -30, transition: { duration: 0.45, ease: EASE_LUX } }}
+              exit={{ opacity: 0, y: -26, transition: { duration: 0.3, ease: EASE_LUX } }}
             >
               <motion.div
                 initial={{ opacity: 0, y: 18 }}

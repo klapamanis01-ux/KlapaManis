@@ -13,7 +13,7 @@ export default function PromoHome40({ banners, galleryTransition = 'acak', galle
   galleryInterval?: string
   bgColor?: string
 }) {
-  const { navigate, revealDelay } = useNavMotion()
+  const { navigate, contentReady } = useNavMotion()
   const [idx, setIdx] = useState(0)
   const [dir, setDir] = useState(1)
   const [tab, setTab] = useState('')
@@ -45,8 +45,8 @@ export default function PromoHome40({ banners, galleryTransition = 'acak', galle
       {/* Slider dengan crossfade, Ken Burns & swipe */}
       <motion.div
         initial={{ opacity: 0, y: 36, scale: 0.97 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 1.2, delay: revealDelay + 0.1, ease: EASE_LUX }}
+        animate={contentReady ? { opacity: 1, y: 0, scale: 1 } : { opacity: 0, y: 36, scale: 0.97 }}
+        transition={{ duration: 1.5, delay: contentReady ? 0.15 : 0, ease: EASE_LUX }}
         onMouseEnter={() => setPaused(true)}
         onMouseLeave={() => setPaused(false)}
         className="w-full h-[280px] sm:h-[340px] rounded-[26px] overflow-hidden bg-[#1E3124] relative group shadow-[0_18px_44px_rgba(30,49,36,0.28)] ring-1 ring-black/5"
@@ -137,8 +137,8 @@ export default function PromoHome40({ banners, galleryTransition = 'acak', galle
       {/* Category nav */}
       <motion.div
         initial={{ opacity: 0, y: 28 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 1.05, delay: revealDelay + 0.28, ease: EASE_LUX }}
+        animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 28 }}
+        transition={{ duration: 1.4, delay: contentReady ? 0.45 : 0, ease: EASE_LUX }}
         className="flex justify-center pt-1"
       >
         <CategoryNav active={tab} onSelect={selectCategory} bgColor={bgColor} />

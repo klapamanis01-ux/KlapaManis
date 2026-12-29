@@ -11,10 +11,10 @@ export default function KategoriClient({ items, cardBg, cardShadow, titleShadow,
   items: MenuItem[], cardBg:string, cardShadow:string, titleShadow:string, descShadow:string, isWhiteCard:boolean, namaColor?:string, descColor?:string, cardShow?:boolean, grid?:boolean
 }){
   const [detail,setDetail]=useState<{title:string,image:string|null,images?:string[],desc?:string|null,price?:string|null}|null>(null)
-  const { revealDelay } = useNavMotion()
+  const { contentReady } = useNavMotion()
   return (
     <>
-      <div className={grid ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'space-y-4'}>
+      <motion.div initial="hidden" animate={contentReady ? 'visible' : 'hidden'} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.35, delayChildren: 0.4 } } }} className={grid ? 'grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4' : 'space-y-4'}>
         {items.map((it, i)=>{
           const hasDiskon=(it.diskon||0)>0
           const disc=hasDiskon?Math.round(it.harga*(1-it.diskon!/100)):null
@@ -23,15 +23,13 @@ export default function KategoriClient({ items, cardBg, cardShadow, titleShadow,
           return (
             <motion.div
               key={it.id}
-              initial={{ opacity: 0, y: 44, scale: 0.96 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              transition={{ duration: 0.95, delay: revealDelay + 0.08 + Math.min(i, 8) * 0.07, ease: EASE_LUX }}
+              variants={{ hidden: { opacity: 0, y: 56, scale: 0.95 }, visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 1.4, ease: EASE_LUX } } }}
             >
               <ItemCard it={it} price={price} cardBg={cardBg} cardShadow={cardShadow} titleShadow={titleShadow} descShadow={descShadow} isWhiteCard={isWhiteCard} namaColor={namaColor} descColor={descColor} cardShow={cardShow} onDetail={()=>setDetail({title:it.nama, image:it.photoUrl, images:it.photos, desc:it.deskripsi, price})} />
             </motion.div>
           )
         })}
-      </div>
+      </motion.div>
       <DetailModal data={detail} onClose={()=>setDetail(null)} />
     </>
   )

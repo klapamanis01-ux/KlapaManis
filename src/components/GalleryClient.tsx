@@ -11,18 +11,16 @@ export default function GalleryClient({ items, cardBg, cardShadow, isWhiteCard, 
   items: GalleryItem[], cardBg:string, cardShadow:string, isWhiteCard:boolean, namaColor?:string, descColor?:string, colsClass?:string
 }){
   const [detail,setDetail]=useState<{title:string,image:string|null,desc?:string|null}|null>(null)
-  const { revealDelay } = useNavMotion()
+  const { contentReady } = useNavMotion()
 
   return (
     <>
-      <div className={`grid gap-3 ${colsClass}`}>
+      <motion.div initial="hidden" animate={contentReady ? 'visible' : 'hidden'} variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.28, delayChildren: 0.4 } } }} className={`grid gap-3 ${colsClass}`}>
         {items.map((it, i) => (
           <motion.div
             key={it.id}
             onClick={()=>setDetail({title:it.title||'', image:it.imageUrl, desc:it.deskripsi})}
-            initial={{ opacity: 0, y: 38, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            transition={{ duration: 0.9, delay: revealDelay + 0.06 + Math.min(i, 10) * 0.06, ease: EASE_LUX }}
+            variants={{ hidden: { opacity: 0, y: 48, scale: 0.95 }, visible: { opacity: 1, y: 0, scale: 1, transition: { duration: 1.3, ease: EASE_LUX } } }}
             whileTap={{ scale: 0.97 }}
             className="relative rounded-2xl overflow-hidden bg-stone-900 cursor-pointer aspect-[3/4] group shadow-[0_12px_28px_rgba(30,49,36,0.2)]"
           >
@@ -38,7 +36,7 @@ export default function GalleryClient({ items, cardBg, cardShadow, isWhiteCard, 
             )}
           </motion.div>
         ))}
-      </div>
+      </motion.div>
       {items.length===0 && <div className="rounded-2xl border border-[#EEE8D8] bg-white p-6 text-center text-[#9A8B7A] text-sm">Belum ada foto gallery</div>}
       <DetailModal data={detail} onClose={()=>setDetail(null)} imageOnly />
     </>
