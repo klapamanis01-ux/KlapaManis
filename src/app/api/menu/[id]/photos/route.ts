@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { getDb } from '@/db'
 import { menuPhoto } from '@/db/schema'
 import { eq, asc, sql } from 'drizzle-orm'
@@ -20,6 +21,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const maxRow = await db.select({ maxUrutan: sql<number>`coalesce(max(${menuPhoto.urutan}),0)` }).from(menuPhoto).where(eq(menuPhoto.menuId, Number(params.id)))
   const nextUrutan = (maxRow[0]?.maxUrutan ?? 0) + 1
   const [row]=await db.insert(menuPhoto).values({ menuId: Number(params.id), imageUrl: String(imageUrl), urutan: nextUrutan }).returning()
+  revalidateTag('menu-data')
   return NextResponse.json({ row })
 }
 
@@ -30,5 +32,6 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   if(!photoId) return NextResponse.json({error:'photoId wajib'},{status:400})
   const db=getDb()
   await db.delete(menuPhoto).where(eq(menuPhoto.id, Number(photoId)))
+  revalidateTag('menu-data')
   return NextResponse.json({ ok: true })
 }

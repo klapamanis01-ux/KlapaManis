@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { getDb } from '@/db'
 import { gallery } from '@/db/schema'
 import { eq } from 'drizzle-orm'
@@ -11,6 +12,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
   const body = await req.json()
   const db=getDb()
   const [row]=await db.update(gallery).set({ imageUrl: body.imageUrl, title: body.title||null, deskripsi: body.deskripsi||null, urutan: body.urutan??0 }).where(eq(gallery.id, Number(params.id))).returning()
+  revalidateTag('gallery-data')
   return NextResponse.json({ row })
 }
 
@@ -19,5 +21,6 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   if(!auth) return NextResponse.json({error:'Unauthorized'},{status:401})
   const db=getDb()
   await db.delete(gallery).where(eq(gallery.id, Number(params.id)))
+  revalidateTag('gallery-data')
   return NextResponse.json({ ok: true })
 }

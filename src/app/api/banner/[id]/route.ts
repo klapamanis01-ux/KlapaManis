@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { getDb } from '@/db'
 import { promoBanner } from '@/db/schema'
 import { eq } from 'drizzle-orm'
@@ -18,6 +19,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     urutan: b.urutan !== undefined ? Number(b.urutan) : undefined,
     aktif: b.aktif !== undefined ? (Number(b.aktif) ? 1 : 0) : undefined,
   } as any).where(eq(promoBanner.id, Number(params.id))).returning()
+  revalidateTag('banner-data')
   return NextResponse.json({ row })
 }
 export async function DELETE(_req: NextRequest, { params }: { params: { id: string } }) {
@@ -25,5 +27,6 @@ export async function DELETE(_req: NextRequest, { params }: { params: { id: stri
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const db = getDb()
   await db.delete(promoBanner).where(eq(promoBanner.id, Number(params.id)))
+  revalidateTag('banner-data')
   return NextResponse.json({ ok: true })
 }

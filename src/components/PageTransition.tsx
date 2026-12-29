@@ -1,14 +1,8 @@
 'use client'
-import { motion } from 'framer-motion'
-export default function PageTransition({ children }: { children: React.ReactNode }){
-  return (
-    <motion.div
-      initial={{ opacity: 0, scale: 0.97 }}
-      animate={{ opacity: 1, scale: 1 }}
-      exit={{ opacity: 0, scale: 1.02 }}
-      transition={{ duration: 2, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
-  )
+import React from 'react'
+
+// Wrapper ringan tanpa fade/blur layar penuh supaya isi halaman langsung terlihat tajam.
+// Koreografi animasi dikerjakan per elemen di dalam masing-masing komponen halaman.
+export default function PageTransition({ children, className = '' }: { children: React.ReactNode; className?: string }) {
+  return <div className={className}>{children}</div>
 }

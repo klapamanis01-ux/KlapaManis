@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { getDb } from '@/db'
 import { settings } from '@/db/schema'
 import { eq } from 'drizzle-orm'
@@ -22,5 +23,6 @@ export async function PUT(req: NextRequest) {
     await db.insert(settings).values({ key: k, value: String(v || ''), group: 'promo_landing' })
       .onConflictDoUpdate({ target: settings.key, set: { value: String(v || ''), group: 'promo_landing' } })
   }
+  revalidateTag('landing-settings')
   return NextResponse.json({ ok: true })
 }

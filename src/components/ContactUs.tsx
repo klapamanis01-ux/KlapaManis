@@ -1,4 +1,5 @@
 'use client'
+import { motion } from 'framer-motion'
 
 type ContactSettings = {
   whatsapp: string
@@ -11,7 +12,7 @@ type ContactSettings = {
   tiktokDisplay?: string
 }
 
-export default function ContactUs({ settings }: { settings: ContactSettings }) {
+export default function ContactUs({ settings, showHeader = true }: { settings: ContactSettings; showHeader?: boolean }) {
   const wa = settings.whatsapp || ''
   const ig = settings.instagram || ''
   const tt = settings.tiktok || ''
@@ -55,37 +56,54 @@ export default function ContactUs({ settings }: { settings: ContactSettings }) {
   ]
 
   return (
-    <div className="flex flex-col items-center gap-4 py-6">
-      <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1E3124]" style={{textShadow: '0 1px 2px rgba(30,49,36,0.3)'}}>{title}</h2>
-      {subtitle && <p className="text-sm text-[#1E3124]/60 text-center max-w-sm -mt-2">{subtitle}</p>}
-      <div className="flex flex-col gap-3 w-full max-w-sm">
-        {contacts.map(c => (
+    <div className={`flex flex-col items-center ${showHeader ? 'gap-4 py-6' : 'gap-2.5 py-3'}`}>
+      {showHeader && (
+        <>
+          <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1E3124]" style={{textShadow: '0 1px 2px rgba(30,49,36,0.3)'}}>{title}</h2>
+          {subtitle && <p className="text-sm text-[#1E3124]/60 text-center max-w-sm -mt-2">{subtitle}</p>}
+        </>
+      )}
+      {!showHeader && subtitle && <p className="text-xs text-[#1E3124]/60 text-center">{subtitle}</p>}
+      <div className="flex flex-col gap-2.5 w-full max-w-sm">
+        {contacts.map((c, idx) => (
           c.href ? (
-            <a
+            <motion.a
               key={c.name}
               href={c.href}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex items-center gap-4 px-4 py-3 rounded-2xl border-2 border-[#E8E0C8] bg-white shadow-[0_6px_0_rgba(0,0,0,0.15),0_8px_16px_rgba(0,0,0,0.15)] hover:shadow-[0_4px_0_rgba(0,0,0,0.15),0_6px_12px_rgba(0,0,0,0.2)] hover:-translate-y-0.5 active:shadow-[0_2px_0_rgba(0,0,0,0.15),0_3px_8px_rgba(0,0,0,0.15)] active:translate-y-[3px] transition-all duration-150 group"
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 + idx * 0.14, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -4, scale: 1.015 }}
+              whileTap={{ scale: 0.98 }}
+              className="flex items-center gap-3.5 px-4 py-2.5 rounded-2xl border border-[#E8E0C8] bg-white shadow-[0_6px_20px_rgba(30,49,36,0.07)] hover:border-[#C08A3E]/60 hover:shadow-[0_10px_28px_rgba(30,49,36,0.12)] transition-colors group"
             >
-              <div className="w-12 h-12 rounded-full flex items-center justify-center bg-[#1E3124] shrink-0">
-                <div className="w-6 h-6">{c.icon}</div>
+              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#1E3124] shrink-0 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-6">
+                <div className="w-5 h-5 [&>svg]:w-5 [&>svg]:h-5">{c.icon}</div>
               </div>
-              <div className="flex flex-col">
-                <span className="text-[12px] font-bold text-[#9A8B7A]">{c.name}</span>
-                <span className="text-sm font-semibold text-[#1E3124]">{c.display}</span>
+              <div className="flex flex-col flex-1 min-w-0">
+                <span className="text-[11px] font-bold text-[#9A8B7A]">{c.name}</span>
+                <span className="text-sm font-semibold text-[#1E3124] truncate">{c.display}</span>
               </div>
-            </a>
+              <span className="text-[#C08A3E] text-sm opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">↗</span>
+            </motion.a>
           ) : (
-            <div key={c.name} className="flex items-center gap-4 px-4 py-3 rounded-2xl border-2 border-[#E8E0C8] bg-white/50 opacity-30">
-              <div className="w-12 h-12 rounded-full flex items-center justify-center bg-[#1E3124]/30 shrink-0">
-                <div className="w-6 h-6">{c.icon}</div>
+            <motion.div
+              key={c.name}
+              initial={{ opacity: 0, y: 24 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.3 + idx * 0.14, duration: 0.85, ease: [0.22, 1, 0.36, 1] }}
+              className="flex items-center gap-3.5 px-4 py-2.5 rounded-2xl border border-dashed border-[#E8E0C8] bg-white/50 opacity-60"
+            >
+              <div className="w-10 h-10 rounded-full flex items-center justify-center bg-[#1E3124]/20 shrink-0">
+                <div className="w-5 h-5 [&>svg]:w-5 [&>svg]:h-5">{c.icon}</div>
               </div>
-              <div className="flex flex-col">
-                <span className="text-[12px] font-bold text-[#9A8B7A]/50">{c.name}</span>
-                <span className="text-sm font-semibold text-[#1E3124]/50">Belum diatur</span>
+              <div className="flex flex-col min-w-0">
+                <span className="text-[11px] font-bold text-[#9A8B7A]">{c.name}</span>
+                <span className="text-xs font-semibold text-[#1E3124]/60">Belum diatur</span>
               </div>
-            </div>
+            </motion.div>
           )
         ))}
       </div>

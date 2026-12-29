@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { getDb } from '@/db'
 import { menu } from '@/db/schema'
 import { eq } from 'drizzle-orm'
@@ -25,6 +26,7 @@ export async function PUT(req: NextRequest, { params }: { params: { id: string }
     aktif: b.aktif !== undefined ? (Number(b.aktif) ? 1 : 0) : undefined,
   } as any).where(eq(menu.id, Number(params.id))).returning()
   if (!row) return NextResponse.json({ error: 'Not found' }, { status: 404 })
+  revalidateTag('menu-data')
   return NextResponse.json({ row })
 }
 
@@ -33,5 +35,6 @@ export async function DELETE(_req: NextRequest, { params }: { params: { id: stri
   if (!auth) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   const db = getDb()
   await db.delete(menu).where(eq(menu.id, Number(params.id)))
+  revalidateTag('menu-data')
   return NextResponse.json({ ok: true })
 }

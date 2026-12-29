@@ -3,31 +3,99 @@
 @tailwind utilities;
 
 :root {
-  --foreground-rgb: 0, 0, 0;
-  --background-start-rgb: 214, 219, 220;
-  --background-end-rgb: 255, 255, 255;
+  --brand-green: #1E3124;
+  --brand-gold: #C08A3E;
+  --brand-cream: #FAF6EE;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-    --background-start-rgb: 0, 0, 0;
-    --background-end-rgb: 0, 0, 0;
-  }
+html {
+  background-color: var(--brand-cream);
+  color: var(--brand-green);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 body {
-  color: rgb(var(--foreground-rgb));
-  background: linear-gradient(
-      to bottom,
-      transparent,
-      rgb(var(--background-end-rgb))
-    )
-    rgb(var(--background-start-rgb));
+  margin: 0;
+  color: var(--brand-green);
+  background-color: var(--brand-cream);
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+::selection {
+  background: rgba(192, 138, 62, 0.25);
+  color: #1E3124;
+}
+
+.font-serif-brand {
+  font-family: var(--font-serif), Georgia, 'Times New Roman', serif;
+}
+
+.font-sans-brand {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
+}
+
+.font-script-brand {
+  font-family: var(--font-script), 'Brush Script MT', cursive;
 }
 
 @layer utilities {
   .text-balance {
     text-wrap: balance;
+  }
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
+  .thin-gold-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(192, 138, 62, 0.45) transparent;
+  }
+  .thin-gold-scroll::-webkit-scrollbar {
+    width: 5px;
+  }
+  .thin-gold-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  .thin-gold-scroll::-webkit-scrollbar-thumb {
+    background: rgba(192, 138, 62, 0.4);
+    border-radius: 999px;
+  }
+}
+
+/* Efek kilau halus pada tombol utama */
+.btn-shine {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.btn-shine::after {
+  content: '';
+  position: absolute;
+  top: -50%;
+  left: -80%;
+  width: 45%;
+  height: 200%;
+  transform: skewX(-24deg) translateX(0);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+  transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: -1;
+}
+.btn-shine:hover::after {
+  transform: skewX(-24deg) translateX(520%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
   }
 }

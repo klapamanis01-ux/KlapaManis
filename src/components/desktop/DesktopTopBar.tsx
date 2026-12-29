@@ -1,6 +1,7 @@
 'use client'
 import { useState } from 'react'
 import { useRouter } from 'next/navigation'
+import { AnimatePresence } from 'framer-motion'
 import MenuSearchOverlay from './MenuSearchOverlay'
 import type { SearchItem } from './OneScreenShell'
 import type { UiLabels } from '@/lib/siteInfo'
@@ -51,7 +52,9 @@ export default function DesktopTopBar({ title, active, searchItems, ui }: { titl
           </svg>
         </button>
       </header>
-      {searchOpen && <MenuSearchOverlay items={searchItems} onClose={() => setSearchOpen(false)} ui={ui} />}
+      <AnimatePresence>
+        {searchOpen && <MenuSearchOverlay items={searchItems} onClose={() => setSearchOpen(false)} ui={ui} />}
+      </AnimatePresence>
     </>
   )
 }

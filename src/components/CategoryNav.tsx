@@ -1,4 +1,6 @@
 'use client'
+import { motion } from 'framer-motion'
+
 const ITEMS: [string, string][] = [
   ['Makanan', 'Makanan'],
   ['Minuman', 'Minuman'],
@@ -13,9 +15,13 @@ export default function CategoryNav({ active, onSelect, bgColor='#FAF7F2' }: { a
       {ITEMS.map(([value, label]) => {
         const isActive = active.toLowerCase() === value.toLowerCase()
         return (
-          <button
+          <motion.button
+            type="button"
             key={value}
             onClick={() => onSelect(value)}
+            whileTap={{ scale: 0.92 }}
+            whileHover={{ y: -2 }}
+            transition={{ type: 'spring', stiffness: 190, damping: 22 }}
             className="shrink-0 flex flex-col items-center gap-1 min-w-[56px]"
           >
             {/* Mobile: round 3D buttons */}
@@ -73,7 +79,7 @@ export default function CategoryNav({ active, onSelect, bgColor='#FAF7F2' }: { a
                 <path fillRule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clipRule="evenodd" />
               </svg>
             </div>
-          </button>
+          </motion.button>
         )
       })}
     </nav>

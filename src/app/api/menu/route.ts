@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { getDb } from '@/db'
 import { menu } from '@/db/schema'
 import { asc } from 'drizzle-orm'
@@ -31,5 +32,6 @@ export async function POST(req: NextRequest) {
     urutan: Number(b.urutan) || 0,
     aktif: b.aktif === 0 ? 0 : 1,
   }).returning()
+  revalidateTag('menu-data')
   return NextResponse.json({ row })
 }

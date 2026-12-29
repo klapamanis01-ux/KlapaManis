@@ -1,6 +1,7 @@
+import { unstable_cache } from 'next/cache'
 import { getDb } from '@/db'
-import { menu, promo, promoItem, promoBanner, menuPhoto, settings } from '@/db/schema'
-import { eq, asc, and, sql } from 'drizzle-orm'
+import { menu, promo, promoItem, promoBanner, menuPhoto, settings, gallery } from '@/db/schema'
+import { eq, asc, and, inArray, sql } from 'drizzle-orm'
 
 function hitungPromo(harga: number | null, tipe: string, nilai: number) {
   if (harga == null) return null
@@ -10,10 +11,10 @@ function hitungPromo(harga: number | null, tipe: string, nilai: number) {
 }
 
 // banners
-export async function getBanners() {
+export const getBanners = unstable_cache(async () => {
   const db = getDb()
   return db.select().from(promoBanner).where(eq(promoBanner.aktif, 1)).orderBy(asc(promoBanner.urutan))
-}
+}, ['public-banners'], { tags: ['banner-data'], revalidate: 30 })
 
 // menus grouped by kategori
 export async function getMenuGrouped() {
@@ -28,10 +29,37 @@ export async function getMenuGrouped() {
   return Object.entries(groups).map(([kategori, items]) => ({ kategori, items }))
 }
 
-export async function getAllMenus() {
+export const getAllMenus = unstable_cache(async () => {
   const db = getDb()
   return db.select().from(menu).orderBy(asc(menu.urutan))
+}, ['public-all-menus'], { tags: ['menu-data'], revalidate: 30 })
+
+async function fetchCategoryItems(kategori: string) {
+  const db = getDb()
+  const items = await db.select().from(menu).where(eq(menu.kategori, kategori)).orderBy(asc(menu.urutan))
+  if (items.length === 0) return []
+  const ids = items.map((it) => it.id)
+  const allPhotos = await db.select().from(menuPhoto).where(inArray(menuPhoto.menuId, ids)).orderBy(asc(menuPhoto.urutan))
+  const photosByMenu = new Map<number, string[]>()
+  for (const p of allPhotos) {
+    const arr = photosByMenu.get(p.menuId) || []
+    arr.push(p.imageUrl)
+    photosByMenu.set(p.menuId, arr)
+  }
+  return items.map((it) => ({ ...it, photos: photosByMenu.get(it.id) || [] }))
 }
+
+export function getCategoryItems(kategori: string) {
+  return unstable_cache(() => fetchCategoryItems(kategori), ['public-cat-items', kategori], {
+    tags: ['menu-data'],
+    revalidate: 30,
+  })()
+}
+
+export const getGalleryItems = unstable_cache(async () => {
+  const db = getDb()
+  return db.select().from(gallery).where(eq(gallery.aktif, 1)).orderBy(asc(gallery.urutan))
+}, ['public-gallery-items'], { tags: ['gallery-data'], revalidate: 30 })
 
 export async function getPromosWithItems() {
   const db = getDb()
@@ -60,10 +88,17 @@ export async function getPromosWithItems() {
   })).filter(p => p.items.length > 0)
 }
 
-export async function getLandingSettings() {
+async function fetchLandingSettings(): Promise<Record<string, string>> {
   const db = getDb()
   const rows = await db.select().from(settings).where(eq(settings.group, 'promo_landing'))
   const map: Record<string, string> = {}
   for (const r of rows) if (r.key && r.value) map[r.key] = r.value
   return map
 }
+
+// Di-cache 30 detik (dan langsung di-invalidate via revalidateTag saat admin menyimpan setting)
+// supaya halaman tidak perlu menunggu query settings ke database setiap pindah menu.
+export const getLandingSettings = unstable_cache(fetchLandingSettings, ['landing-settings'], {
+  tags: ['landing-settings'],
+  revalidate: 30,
+})

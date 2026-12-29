@@ -1,5 +1,6 @@
 export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
+import { revalidateTag } from 'next/cache'
 import { getDb } from '@/db'
 import { gallery } from '@/db/schema'
 import { eq, asc, sql } from 'drizzle-orm'
@@ -23,5 +24,6 @@ export async function POST(req: NextRequest){
     nextUrutan = (maxRow[0]?.maxUrutan ?? 0) + 1
   }
   const [row]=await db.insert(gallery).values({ imageUrl, title: title||null, deskripsi: deskripsi||null, urutan: nextUrutan }).returning()
+  revalidateTag('gallery-data')
   return NextResponse.json({ row })
 }
