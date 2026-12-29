@@ -14,6 +14,14 @@ html {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
+  /* Alias variabel font (self-hosted lokal) */
+  --font-serif: var(--font-lora);
+  --font-serif-desktop: var(--font-lora);
+  --font-serif-mob: var(--font-lora);
+  --font-script: var(--font-lora);
+  --font-sans: var(--font-jakarta);
+  --font-sans-desktop: var(--font-jakarta);
+  --font-sans-mob: var(--font-jakarta);
 }
 
 body {

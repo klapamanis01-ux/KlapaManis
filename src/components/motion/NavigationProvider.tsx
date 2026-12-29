@@ -362,7 +362,7 @@ export default function NavigationProvider({ children }: { children: React.React
                 </div>
                 <div
                   className="text-[#1E3124] leading-none"
-                  style={{ fontFamily: 'var(--font-script), cursive', fontSize: 'clamp(54px, 6vw, 84px)' }}
+                  style={{ fontFamily: 'var(--font-script), Georgia, serif', fontStyle: 'italic', fontWeight: 600, fontSize: 'clamp(44px, 4.8vw, 68px)' }}
                 >
                   Klapa Manis
                 </div>

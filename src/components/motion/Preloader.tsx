@@ -86,7 +86,7 @@ export default function Preloader({ onWillShow, onFinished }: { onWillShow: () =
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 transition={{ duration: 1.1, delay: 0.12, ease: EASE_LUX }}
                 className="mt-2 leading-none text-[#1E3124]"
-                style={{ fontFamily: 'var(--font-script), cursive', fontSize: 'clamp(56px, 10vw, 96px)' }}
+                style={{ fontFamily: 'var(--font-script), Georgia, serif', fontStyle: 'italic', fontWeight: 600, fontSize: 'clamp(52px, 9vw, 92px)' }}
               >
                 Klapa Manis
               </motion.h1>
