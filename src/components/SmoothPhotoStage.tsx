@@ -7,12 +7,14 @@ import { motion } from 'framer-motion'
 // - Foto dasar (baseSrc) SELALU tampil penuh (opacity 1) — tidak ada celah kosong atau kedip meredup.
 // - Foto baru (topSrc) berada di atasnya dan baru mulai fade-in setelah selesai dimuat.
 // - Saat fade selesai 100%, foto dasar diganti lalu lapisan atas dibersihkan secara tak terlihat.
-export default function SmoothPhotoStage({ src, allSources = [], alt, className = '', duration = 0.8 }: {
+export default function SmoothPhotoStage({ src, allSources = [], alt, className = '', duration = 0.8, fit = 'cover', showBlurredBg = false }: {
   src: string | null
   allSources?: string[]
   alt?: string
   className?: string
   duration?: number
+  fit?: 'cover' | 'contain'
+  showBlurredBg?: boolean
 }) {
   const [baseSrc, setBaseSrc] = useState<string | null>(src)
   const [topSrc, setTopSrc] = useState<string | null>(null)
@@ -45,13 +47,30 @@ export default function SmoothPhotoStage({ src, allSources = [], alt, className 
     }
   }, [topSrc, topKey])
 
+  const fitClass = fit === 'contain' ? 'object-contain' : 'object-cover'
+
   return (
-    <div className={`overflow-hidden bg-[#EFE7D8] ${className}`}>
+    <div className={`overflow-hidden bg-[#F5EEE2] ${className}`}>
+      {/* Latar foto blur lembut berpadu krem tipis (warna lembut foto tetap terlihat, tidak jadi bidang polos) */}
+      {showBlurredBg && baseSrc && (
+        <>
+          <img
+            src={baseSrc}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 w-full h-full object-cover scale-150 blur-3xl opacity-85 pointer-events-none select-none"
+            draggable={false}
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-[#FAF6EE]/30 via-[#FAF6EE]/20 to-[#FAF6EE]/30 pointer-events-none" />
+        </>
+      )}
+
       {baseSrc && (
         <img
           src={baseSrc}
           alt={alt || ''}
-          className="absolute inset-0 w-full h-full object-cover"
+          style={fit === 'contain' ? { filter: 'drop-shadow(0 12px 22px rgba(60, 40, 15, 0.22))' } : undefined}
+          className={`absolute inset-0 w-full h-full z-10 ${fitClass}`}
           draggable={false}
         />
       )}
@@ -71,7 +90,7 @@ export default function SmoothPhotoStage({ src, allSources = [], alt, className 
               setTopSrc(null)
             }
           }}
-          className="absolute inset-0 w-full h-full object-cover"
+          className={`absolute inset-0 w-full h-full z-10 ${fitClass}`}
           draggable={false}
         />
       )}

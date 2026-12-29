@@ -1,7 +1,7 @@
 'use client'
 import { useState, useEffect, useMemo } from 'react'
 import { motion } from 'framer-motion'
-import SmoothPhotoStage from '../SmoothPhotoStage'
+import PreMountedPhotoStack from '../PreMountedPhotoStack'
 import LightHeader from './LightHeader'
 import type { DesktopTab } from './DesktopTopBar'
 import type { SearchItem } from './OneScreenShell'
@@ -88,12 +88,12 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
       ? 'w-16 h-16 rounded-2xl'
       : size === 'medium'
         ? 'w-14 h-14 rounded-2xl'
-        : 'w-11 h-11 rounded-full'
+        : 'w-16 h-16 lg:w-11 lg:h-11 rounded-2xl lg:rounded-full'
     const nameClass = size === 'large'
       ? 'text-[19px]'
       : size === 'medium'
         ? 'text-[17px]'
-        : 'text-[14px] xl:text-[15px]'
+        : 'text-[20px] lg:text-[14px] xl:text-[15px]'
     return (
       <>
         {thumb ? (
@@ -113,7 +113,7 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
           {it.deskripsi && size !== 'compact' ? (
             <div className="text-[12px] text-[#6E675B] line-clamp-1 mt-0.5 leading-relaxed">{it.deskripsi}</div>
           ) : it.deskripsi ? (
-            <div className="text-[11px] text-[#7A7266] line-clamp-1 mt-0.5">{it.deskripsi}</div>
+            <div className="text-[13.5px] lg:text-[11px] text-[#6E675B] line-clamp-2 lg:line-clamp-1 mt-1 leading-snug">{it.deskripsi}</div>
           ) : null}
         </div>
         {isActive && <span className="w-2 h-2 rounded-full bg-[#C08A3E] shrink-0 ml-1" />}
@@ -121,8 +121,8 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
     )
   }
 
-  const innerRadius = frameVariant === 'arch' ? 'rounded-t-[160px] xl:rounded-t-[192px] rounded-b-[20px]' : 'rounded-[22px]'
-  const outerRadius = frameVariant === 'arch' ? 'rounded-t-[176px] xl:rounded-t-[208px] rounded-b-[32px]' : 'rounded-[32px]'
+  const innerRadius = frameVariant === 'arch' ? 'rounded-t-[160px] xl:rounded-t-[192px] rounded-b-[20px] max-[1023px]:rounded-t-[108px]' : 'rounded-[22px]'
+  const outerRadius = frameVariant === 'arch' ? 'rounded-t-[176px] xl:rounded-t-[208px] rounded-b-[32px] max-[1023px]:rounded-t-[126px]' : 'rounded-[32px]'
 
   return (
     <div data-device="desktop" className={`h-[100dvh] w-full overflow-hidden relative flex flex-col ${fonts.sans}`} style={{ background: bg }}>
@@ -134,7 +134,7 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
         onMouseLeave={() => setPaused(false)}
       >
         {/* Kiri: judul editorial + chip menu krem adaptif */}
-        <div className="w-[55%] h-full flex flex-col pl-[5%] pr-5 xl:pr-9 pt-2 pb-5 min-w-0">
+        <div className="w-[54%] lg:w-[55%] h-full flex flex-col pl-[4.5%] lg:pl-[5%] pr-4 lg:pr-5 xl:pr-9 pt-2 pb-5 min-w-0">
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
@@ -142,7 +142,7 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
             className="flex items-center gap-3 shrink-0"
           >
             <span className="h-[2px] w-8 rounded-full bg-[#C08A3E]" />
-            <span className="text-[11px] xl:text-[12px] font-bold tracking-[0.3em] text-[#B98A2F] uppercase">{eyebrow}</span>
+            <span className="text-[13px] lg:text-[11px] xl:text-[12px] font-bold tracking-[0.3em] text-[#B98A2F] uppercase">{eyebrow}</span>
           </motion.div>
 
           <div className="mt-2 shrink-0">
@@ -153,8 +153,7 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
                     initial={{ y: '108%' }}
                     animate={contentReady ? { y: '0%' } : { y: '108%' }}
                     transition={{ duration: 0.95, delay: contentReady ? 0.06 : 0, ease: EASE_LUX }}
-                    className={`${fonts.serif} font-bold text-[#1E3124] leading-[1.1]`}
-                    style={{ fontSize: 'clamp(26px, 2.6vw, 37px)' }}
+                    className={`${fonts.serif} font-bold text-[#1E3124] leading-[1.1] text-[34px] lg:text-[clamp(26px,2.6vw,37px)]`}
                   >
                     {title1 || titleFallback}
                   </motion.h1>
@@ -165,8 +164,8 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
                       initial={{ y: '108%' }}
                       animate={contentReady ? { y: '0%' } : { y: '108%' }}
                       transition={{ duration: 0.95, delay: contentReady ? 0.13 : 0, ease: EASE_LUX }}
-                      className={`${fonts.serif} italic font-medium leading-[1.15]`}
-                      style={{ fontSize: 'clamp(27px, 2.8vw, 39px)', color: '#8A5A2B' }}
+                      className={`${fonts.serif} italic font-medium leading-[1.15] text-[36px] lg:text-[clamp(27px,2.8vw,39px)]`}
+                      style={{ color: '#8A5A2B' }}
                     >
                       {title2}
                     </motion.div>
@@ -183,7 +182,7 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
               initial={{ opacity: 0, y: 12 }}
               animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
               transition={{ duration: 0.85, delay: contentReady ? 0.18 : 0, ease: EASE_LUX }}
-              className="mt-2.5 text-[13px] xl:text-[14px] leading-relaxed text-[#5B564C] line-clamp-2 max-w-lg shrink-0"
+              className="mt-3 text-[16px] lg:text-[13px] xl:text-[14px] leading-relaxed text-[#5B564C] line-clamp-3 lg:line-clamp-2 max-w-lg shrink-0"
             >
               {description}
             </motion.p>
@@ -254,7 +253,7 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
               initial="hidden"
               animate={contentReady ? 'visible' : 'hidden'}
               variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.06, delayChildren: 0.1 } } }}
-              className="flex-1 min-h-0 grid grid-cols-2 gap-3.5 content-center py-4"
+              className="flex-1 min-h-0 grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-3.5 content-center py-3"
             >
               {visible.map((it, i) => {
                 const isActive = i === safeIdx
@@ -265,7 +264,7 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
                     onClick={() => setActiveIdx(i)}
                     variants={{ hidden: { opacity: 0, y: 14 }, visible: { opacity: 1, y: 0, transition: { duration: 0.75, ease: EASE_LUX } } }}
                     style={{ backgroundColor: isActive ? '#FFFDF9' : '#FBF7EE', boxShadow: chipShadow(isActive) }}
-                    className={`rounded-2xl border border-[#EFE6D3] px-3.5 py-3 flex items-center gap-3 transition-transform duration-300 ${isActive ? '-translate-y-0.5' : 'hover:-translate-y-0.5'}`}
+                    className={`rounded-[22px] border border-[#EFE6D3] px-4 py-4 lg:px-3.5 lg:py-3 flex items-center gap-4 lg:gap-3 transition-transform duration-300 ${isActive ? '-translate-y-0.5' : 'hover:-translate-y-0.5'}`}
                   >
                     {renderChipInner(it, 'compact', isActive)}
                   </motion.button>
@@ -296,12 +295,12 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
         </div>
 
         {/* Kanan: bingkai 3D krem */}
-        <div className="w-[45%] h-full relative pl-2 pr-8 xl:pr-12 pt-4 pb-4 flex flex-col min-h-0">
+        <div className="w-[46%] lg:w-[45%] h-full relative pl-2 pr-6 lg:pr-8 xl:pr-12 pt-4 pb-4 flex flex-col justify-center min-h-0">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
             transition={{ duration: 1.0, delay: contentReady ? 0.08 : 0, ease: EASE_LUX }}
-            className="flex-1 min-h-0 relative pr-5 pb-5"
+            className="flex-1 lg:h-auto max-h-[600px] lg:max-h-none w-full min-h-0 relative pr-5 pb-5"
           >
             {/* Bayangan lantai lembut (statis) */}
             <div
@@ -344,7 +343,12 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
                   className={`relative w-full flex-1 min-h-0 overflow-hidden ${innerRadius}`}
                   style={{ boxShadow: '0 0 0 1px #DFD3BB, 0 2px 0 rgba(255,255,255,0.95)' }}
                 >
-                  <SmoothPhotoStage src={currentPhoto} allSources={allPhotoSources} alt={currentDish?.nama || ''} />
+                  <PreMountedPhotoStack
+                    src={currentPhoto}
+                    allSources={allPhotoSources}
+                    alt={currentDish?.nama || ''}
+                    duration={0.8}
+                  />
                   {/* Bayangan dalam jatuh dari tepi atas bingkai ke permukaan foto */}
                   <div
                     className={`absolute inset-0 pointer-events-none ${innerRadius}`}
@@ -357,20 +361,20 @@ export default function CategoryShowcase({ brandTitle, brandSub, brandTagline, a
 
           {/* Caption di bawah bingkai + tombol ‹ › krem 3D */}
           {currentDish && (
-            <div className="pt-4 flex items-center gap-3 shrink-0">
-              <CreamArrowBtn direction="prev" onClick={() => step(-1)} />
-              <div className="flex-1 text-center min-w-0 px-1">
-                <div className="text-[10px] font-bold tracking-[0.25em] text-[#B98234] uppercase">
-                  Pilihan Sajian · {safeIdx + 1} dari {count}
-                </div>
-                <h2 className={`mt-0.5 ${fonts.serif} text-[20px] xl:text-[23px] font-bold text-[#1E3124] leading-tight truncate`}>
-                  {currentDish.nama}
-                </h2>
-                {currentDish.deskripsi && (
-                  <p className="text-[12px] text-[#6E675B] line-clamp-1 mt-0.5">{currentDish.deskripsi}</p>
-                )}
+            <div className="pt-3.5 flex flex-col items-center text-center shrink-0 w-full">
+              <div className="text-[11px] lg:text-[10px] font-bold tracking-[0.25em] text-[#B98234] uppercase whitespace-nowrap">
+                Pilihan Sajian · {safeIdx + 1} dari {count}
               </div>
-              <CreamArrowBtn direction="next" onClick={() => step(1)} />
+              <h2 className={`mt-1 ${fonts.serif} text-[25px] lg:text-[20px] xl:text-[23px] font-bold text-[#1E3124] leading-tight px-1`}>
+                {currentDish.nama}
+              </h2>
+              {currentDish.deskripsi && (
+                <p className="text-[13.5px] lg:text-[12px] text-[#6E675B] line-clamp-2 lg:line-clamp-1 mt-1 leading-snug max-w-xs mx-auto">{currentDish.deskripsi}</p>
+              )}
+              <div className="mt-3 flex items-center justify-center gap-4">
+                <CreamArrowBtn direction="prev" onClick={() => step(-1)} />
+                <CreamArrowBtn direction="next" onClick={() => step(1)} />
+              </div>
             </div>
           )}
         </div>
@@ -386,7 +390,7 @@ function CreamArrowBtn({ direction, onClick }: { direction: 'prev' | 'next'; onC
       type="button"
       onClick={onClick}
       aria-label={direction === 'prev' ? 'Sajian sebelumnya' : 'Sajian berikutnya'}
-      className="w-10 h-10 rounded-full bg-[#FFFCF6] text-[#8A5A2B] text-xl font-bold grid place-items-center shrink-0 transition-transform duration-150 active:translate-y-[3px]"
+      className="w-12 h-12 lg:w-10 lg:h-10 rounded-full bg-[#FFFCF6] text-[#8A5A2B] text-2xl lg:text-xl font-bold grid place-items-center shrink-0 transition-transform duration-150 active:translate-y-[3px]"
       style={{
         border: '1px solid #EDE3CF',
         boxShadow: '0 4px 0 #E2D5BC, 0 10px 20px -12px rgba(105, 78, 38, 0.3), inset 0 1px 1px rgba(255,255,255,1)',

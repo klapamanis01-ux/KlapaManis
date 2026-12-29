@@ -35,7 +35,7 @@ export function SearchReservasiButtons({ searchItems, reservasiHref, ui }: {
           whileTap={{ scale: 0.96 }}
           transition={{ type: 'spring', stiffness: 210, damping: 22 }}
           onClick={() => window.open(reservasiHref, '_blank', 'noopener')}
-          className="btn-shine flex items-center gap-2 px-4 xl:px-5 py-2.5 rounded-xl text-xs xl:text-sm font-extrabold text-white shadow-[0_8px_24px_rgba(192,138,62,0.3)]"
+          className="btn-shine flex items-center gap-1.5 px-3 lg:px-4 xl:px-5 py-2.5 rounded-xl text-xs xl:text-sm font-extrabold text-white shadow-[0_8px_24px_rgba(192,138,62,0.3)] whitespace-nowrap"
           style={{ backgroundColor: '#C08A3E' }}
         >
           <svg className="w-4 h-4" viewBox="0 0 20 20" fill="currentColor">
@@ -70,7 +70,7 @@ export default function LightHeader({ brandTitle, brandSub, active, searchItems,
   const currentActive: DesktopTab = targetTab ?? active
 
   return (
-    <header className={`relative z-30 w-full shrink-0 px-5 xl:px-10 pt-4 pb-1 flex items-center justify-between gap-3 ${fonts.sans}`}>
+    <header className={`relative z-30 w-full shrink-0 px-4 lg:px-5 xl:px-10 pt-4 pb-1 flex items-center justify-between gap-2 lg:gap-3 ${fonts.sans}`}>
       {/* Logo / Brand */}
       <button
         onClick={() => navigate('/home', { label: 'Home' })}
@@ -99,7 +99,7 @@ export default function LightHeader({ brandTitle, brandSub, active, searchItems,
       </button>
 
       {/* Menu navigasi */}
-      <nav className="flex items-center gap-2.5 lg:gap-4 xl:gap-7" aria-label="Navigasi desktop">
+      <nav className="flex items-center gap-2.5 lg:gap-4 xl:gap-7 max-[1023px]:gap-3" aria-label="Navigasi desktop">
         {TABS.map((t) => {
           const isActive = currentActive === t.value
           const loadingThis = isPending && pendingHref === t.href
@@ -109,7 +109,7 @@ export default function LightHeader({ brandTitle, brandSub, active, searchItems,
               onClick={() => navigate(t.href, { label: t.label })}
               onMouseEnter={() => prefetch(t.href)}
               onFocus={() => prefetch(t.href)}
-              className="relative py-1.5 text-[12px] xl:text-[14px] font-semibold whitespace-nowrap transition-colors duration-200 group"
+              className="relative py-1.5 text-[11.5px] lg:text-[12px] xl:text-[14px] font-semibold whitespace-nowrap transition-colors duration-200 group"
               style={{ color: isActive ? '#1E3124' : 'rgba(30,49,36,0.76)' }}
             >
               {t.label}
