@@ -3,6 +3,7 @@ import React, { useState } from 'react'
 import { createPortal } from 'react-dom'
 import { AnimatePresence, motion, useMotionValue, useSpring, useTransform } from 'framer-motion'
 import LightHeader from './LightHeader'
+import PreMountedPhotoStack from '../PreMountedPhotoStack'
 import MenuSearchOverlay from './MenuSearchOverlay'
 import type { SearchItem } from './OneScreenShell'
 import type { UiLabels, DesktopFonts } from '@/lib/siteInfo'
@@ -211,7 +212,8 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
           }}
           onMouseLeave={() => { mx.set(0); my.set(0) }}
         >
-          <div className="absolute inset-0 overflow-hidden" style={{ clipPath: 'polygon(14% 0, 100% 0, 100% 100%, 0% 100%)' }}>
+          {/* Landscape & laptop (>=1024px): bingkai diagonal asli dengan parallax & Ken Burns */}
+          <div className="absolute inset-0 hidden lg:block overflow-hidden" style={{ clipPath: 'polygon(14% 0, 100% 0, 100% 100%, 0% 100%)' }}>
             {photo ? (
               <motion.div className="absolute inset-0" style={{ x: imgX, y: imgY }}>
                 <motion.img
@@ -235,6 +237,48 @@ export default function HomeWelcome({ title, brandSub, tagline, description, loc
               className="absolute inset-0 pointer-events-none"
               style={{ background: 'linear-gradient(to top, rgba(15,25,18,0.25) 0%, transparent 35%, transparent 80%, rgba(255,255,255,0.04) 100%)' }}
             />
+          </div>
+
+          {/* Tablet portrait (<1024px): foto utuh tanpa terpotong (Cara A) di dalam bingkai krem 3D, tanpa diagonal & parallax */}
+          <div className="lg:hidden absolute inset-0 px-2 pr-6 py-8 flex items-center">
+            <motion.div
+              initial={{ opacity: 0, y: 16 }}
+              animate={contentReady ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+              transition={{ duration: 1.0, ease: EASE_LUX }}
+              className="relative w-full h-full max-h-[700px]"
+            >
+              {/* Bayangan lantai lembut */}
+              <div
+                className="absolute -bottom-3 left-[10%] right-[6%] h-10 rounded-full pointer-events-none"
+                style={{ background: 'radial-gradient(ellipse at center, rgba(118, 88, 42, 0.24) 0%, transparent 78%)', filter: 'blur(8px)' }}
+              />
+              {/* Sisi tebal bawah krem */}
+              <div
+                className="absolute inset-x-0 top-0 -bottom-[14px] rounded-[34px] bg-gradient-to-b from-[#EFE5D2] to-[#E6D9C1] pointer-events-none border border-[#E4D8C2]"
+                style={{ boxShadow: '0 24px 46px -24px rgba(105, 78, 38, 0.26)' }}
+              />
+              {/* Permukaan bingkai krem */}
+              <div
+                className="relative z-10 w-full h-full rounded-[34px] p-[16px] pb-[18px] flex flex-col"
+                style={{
+                  background: 'linear-gradient(145deg, #FFFEFB 0%, #FCF9F2 55%, #F5EEE0 100%)',
+                  boxShadow: 'inset 0 2px 2px rgba(255,255,255,1), inset 0 -2px 4px rgba(150,118,68,0.10)',
+                }}
+              >
+                <div
+                  className="relative w-full flex-1 min-h-0 overflow-hidden rounded-[24px]"
+                  style={{ boxShadow: '0 0 0 1px #DFD3BB' }}
+                >
+                  <PreMountedPhotoStack
+                    src={photo || null}
+                    allSources={photo ? [photo] : []}
+                    alt={title || 'Klapa Manis'}
+                    duration={0.8}
+                  />
+                  <div className="absolute inset-0 pointer-events-none z-20 rounded-[24px]" style={{ boxShadow: 'inset 0 12px 22px -10px rgba(72, 50, 18, 0.2)' }} />
+                </div>
+              </div>
+            </motion.div>
           </div>
 
           {/* Aksi kecil di sudut foto (opsional quick search tetap ada di header) */}
